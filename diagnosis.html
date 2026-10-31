@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diagnosis — repAIr.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="diagnosis.css" />
+  </head>
+  <body class="diagnosis-page">
+    <header class="site-header diagnosis-header"><a class="logo" href="index.html">rep<span>AI</span>r.</a><a class="exit-link" href="index.html">Save & exit <span>×</span></a></header>
+    <main class="diagnosis-shell">
+      <p class="diagnosis-page-label"><span class="live-dot"></span> Guided repair diagnosis</p>
+      <section class="diagnosis-content" aria-live="polite">
+        <div class="mobile-progress"><span id="mobile-progress-bar"></span></div>
+        <div class="content-topline"><span id="progress-label">STEP 01 / 04</span><span id="progress-percent">25% complete</span></div>
+        <div class="question-intro"><p class="question-kicker" id="question-kicker">Start here</p><h2 id="question-title">What are we repairing?</h2><p id="question-copy">The exact model matters. Parts and repair steps can change between versions.</p></div>
+        <div class="diagnosis-context" id="diagnosis-context" hidden></div>
+        <div class="answer-grid page-answer-grid" id="answer-grid"></div>
+        <div class="question-actions"><button class="back-link" id="back-button" type="button" hidden>← Back</button><button class="continue-button" id="continue-button" type="button" disabled>Choose an answer <span>↗</span></button></div>
+        <p class="question-help">Not sure? That’s okay — choose <strong>Not sure</strong> and we’ll help you narrow it down.</p>
+      </section>
+    </main>
+    <script src="diagnosis.js"></script>
+  </body>
+</html>

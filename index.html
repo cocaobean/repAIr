@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="repAIr. helps you identify what's broken and find a clear path to fix it." />
+    <title>repAIr. — What's your issue?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="#top" aria-label="repAIr. home">rep<span>AI</span>r.</a>
+      <nav aria-label="Main navigation">
+        <a href="#browse">Browse repairs</a>
+        <a href="#how-it-works">How it works</a>
+      </nav>
+      <button class="header-button" data-start-diagnosis>Start a diagnosis <span>↗</span></button>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-orbit orbit-one"></div>
+        <div class="hero-orbit orbit-two"></div>
+        <div class="eyebrow"><span class="live-dot"></span> A smarter way to fix things</div>
+        <h1>What’s your<br /><em>issue?</em></h1>
+        <p class="hero-copy">Tell us what’s wrong. We’ll help you identify the exact item, narrow down the problem, and find the best way forward.</p>
+
+        <form class="search-box" id="diagnosis-form">
+          <label class="sr-only" for="issue-search">Describe your issue</label>
+          <span class="search-icon">⌕</span>
+          <input id="issue-search" name="issue" autocomplete="off" placeholder="e.g. My laptop screen won’t turn on" />
+          <button type="submit">Diagnose <span>↗</span></button>
+        </form>
+        <div class="suggestions" aria-label="Example issues">
+          <button type="button" data-example="My phone won’t charge">phone won’t charge</button>
+          <button type="button" data-example="My washing machine is noisy">washing machine is noisy</button>
+          <button type="button" data-example="My bike chain keeps slipping">bike chain keeps slipping</button>
+        </div>
+        <div class="hero-note"><span>01</span> Guided, step-by-step diagnosis <span class="note-line"></span> no guesswork required</div>
+      </section>
+
+      <section class="browse-section" id="browse">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow dark-eyebrow">The repair library</p>
+            <h2>Find your thing.</h2>
+          </div>
+          <p>From tiny fixes to full rebuilds, browse the growing database by category.</p>
+        </div>
+        <div class="category-grid">
+          <a class="category-card featured" href="diagnosis.html?category=Electronics" data-category="Electronics">
+            <span class="category-number">01</span><span class="category-icon">◉</span>
+            <h3>Electronics</h3><p>Phones, laptops, cameras, consoles & more</p><span class="card-arrow">↗</span>
+          </a>
+          <a class="category-card" href="diagnosis.html?category=Home" data-category="Home">
+            <span class="category-number">02</span><span class="category-icon">⌂</span>
+            <h3>Home</h3><p>Appliances, furniture, plumbing & lighting</p><span class="card-arrow">↗</span>
+          </a>
+          <a class="category-card" href="diagnosis.html?category=Vehicles" data-category="Vehicles">
+            <span class="category-number">03</span><span class="category-icon">▱</span>
+            <h3>Vehicles</h3><p>Cars, bikes, scooters & motorcycles</p><span class="card-arrow">↗</span>
+          </a>
+          <a class="category-card" href="diagnosis.html?category=Clothing%20%26%20gear" data-category="Clothing & gear">
+            <span class="category-number">04</span><span class="category-icon">◇</span>
+            <h3>Clothing & gear</h3><p>Shoes, bags, jackets & outdoor equipment</p><span class="card-arrow">↗</span>
+          </a>
+        </div>
+        <div class="more-categories"><span>And everything in between</span><button type="button" data-start-diagnosis>Explore all repairs <span>↗</span></button></div>
+      </section>
+
+      <section class="featured-section">
+        <div class="section-heading compact-heading">
+          <div><p class="eyebrow dark-eyebrow">Common problems</p><h2>Start with a symptom.</h2></div>
+          <a class="underlined-link" href="diagnosis.html">See all issues <span>↗</span></a>
+        </div>
+        <div class="issue-list">
+          <button class="issue-row" data-example="My phone won’t charge"><span class="issue-index">01</span><span class="issue-title">Won’t turn on</span><span class="issue-meta">Electronics</span><span class="row-arrow">↗</span></button>
+          <button class="issue-row" data-example="My laptop is overheating"><span class="issue-index">02</span><span class="issue-title">Overheating</span><span class="issue-meta">Electronics / Home</span><span class="row-arrow">↗</span></button>
+          <button class="issue-row" data-example="My faucet is leaking"><span class="issue-index">03</span><span class="issue-title">Leaking</span><span class="issue-meta">Home</span><span class="row-arrow">↗</span></button>
+          <button class="issue-row" data-example="My bike chain keeps slipping"><span class="issue-index">04</span><span class="issue-title">Loose or slipping parts</span><span class="issue-meta">Vehicles / Gear</span><span class="row-arrow">↗</span></button>
+        </div>
+      </section>
+
+      <section class="how-section" id="how-it-works">
+        <div class="how-intro"><p class="eyebrow">How repAIr. works</p><h2>From “uh oh”<br />to <em>all fixed.</em></h2></div>
+        <div class="steps">
+          <div class="step"><span>01</span><h3>Identify your item</h3><p>Find the exact model in our database, or let AI help you identify it from a photo.</p></div>
+          <div class="step"><span>02</span><h3>Answer a few questions</h3><p>Choose whether you know the issue. Then follow a focused, one-step-at-a-time diagnosis.</p></div>
+          <div class="step"><span>03</span><h3>Get your repair plan</h3><p>Compare solutions with the tools, parts, cost, time, and ★ difficulty rating up front.</p></div>
+        </div>
+      </section>
+
+      <section class="cta-section">
+        <p class="eyebrow dark-eyebrow">Don’t replace it yet.</p>
+        <h2>There’s probably<br /><em>a way through.</em></h2>
+        <button class="primary-button" data-start-diagnosis>Start figuring it out <span>↗</span></button>
+      </section>
+    </main>
+
+    <footer class="site-footer"><a class="logo" href="#top">rep<span>AI</span>r.</a><p>Fix more. Waste less.</p><span class="footer-code">EST. 2026 / BUILD 001</span></footer>
+    <script src="script.js"></script>
+  </body>
+</html>
