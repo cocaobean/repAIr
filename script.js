@@ -60,18 +60,51 @@ const revealSelectors = [
 ];
 const revealItems = document.querySelectorAll(revealSelectors.join(','));
 
-if ('IntersectionObserver' in window) {
-  revealItems.forEach((item, index) => item.style.setProperty('--reveal-delay', `${Math.min(index % 4, 3) * 70}ms`));
-  const revealObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        revealObserver.unobserve(entry.target);
+if (revealItems.length) {
+  revealItems.forEach((item, index) => {
+    item.classList.add('scroll-reveal');
+    item.style.setProperty('--reveal-delay', `${Math.min(index % 4, 3) * 70}ms`);
+    if (item.getBoundingClientRect().top < window.innerHeight * .92) item.dataset.revealed = 'true';
+  });
+
+  let lastScrollY = window.scrollY;
+  let scrollTicking = false;
+  const updateScrollMotion = () => {
+    const currentScrollY = window.scrollY;
+    const scrollingDown = currentScrollY >= lastScrollY;
+    const viewportHeight = window.innerHeight;
+
+    revealItems.forEach(item => {
+      const rect = item.getBoundingClientRect();
+      if (scrollingDown) {
+        if (rect.bottom < -18) {
+          item.classList.add('scroll-exit');
+          item.classList.remove('is-visible', 'reveal-hidden');
+        } else if (rect.top > viewportHeight * .08 && rect.top < viewportHeight * .92 && item.dataset.revealed !== 'true') {
+          item.dataset.revealed = 'true';
+          item.classList.add('reveal-hidden');
+          window.requestAnimationFrame(() => {
+            item.classList.remove('reveal-hidden');
+            item.classList.add('is-visible');
+          });
+        }
+      } else if (rect.bottom > 0 && rect.top < viewportHeight) {
+        item.classList.remove('scroll-exit', 'reveal-hidden');
+        item.classList.add('is-visible');
       }
     });
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
-  revealItems.forEach(item => { item.classList.add('scroll-reveal'); revealObserver.observe(item); });
-} else revealItems.forEach(item => item.classList.add('is-visible'));
+
+    lastScrollY = currentScrollY;
+    scrollTicking = false;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      window.requestAnimationFrame(updateScrollMotion);
+      scrollTicking = true;
+    }
+  }, { passive:true });
+}
 
 function startDiagnosis(value = '') {
   const issue = value.trim();
