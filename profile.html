@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Manage your repAIr. workspace profile and preferences." />
+    <title>Your profile — repAIr.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="workspace.css" />
+    <link rel="stylesheet" href="profile.css" />
+  </head>
+  <body class="workspace-page profile-page">
+    <div class="workspace-shell">
+      <aside class="workspace-sidebar">
+        <a class="logo workspace-logo" href="workspace.html" aria-label="repAIr. workspace">rep<span>AI</span>r.</a>
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="workspace-nav" aria-label="Workspace navigation">
+          <a href="workspace.html#home"><span>⌂</span> Home</a>
+          <a href="workspace.html#my-repairs"><span>◷</span> My repairs</a>
+          <a href="workspace.html#my-items"><span>▣</span> My items</a>
+          <a href="database.html"><span>⌘</span> Item database</a>
+        </nav>
+        <div class="sidebar-label sidebar-label-lower">YOUR SPACE</div>
+        <div class="workspace-sidebar-note"><span class="sidebar-note-mark">+</span><p>Save a diagnosis to keep your repair path handy.</p></div>
+        <div class="sidebar-bottom">
+          <a class="profile-sidebar-link" href="profile.html">Profile <span>↗</span></a>
+          <a href="main.html">Public site <span>↗</span></a>
+          <button id="logout-button" type="button">Log out <span>×</span></button>
+        </div>
+      </aside>
+
+      <main class="workspace-main">
+        <header class="workspace-topbar">
+          <button class="mobile-menu" type="button" aria-label="Toggle workspace navigation">☰</button>
+          <div class="workspace-breadcrumb"><span>Workspace</span><b>/</b><strong>Profile</strong></div>
+          <a class="workspace-user" href="profile.html" aria-label="Open your profile"><span class="workspace-avatar" data-profile-avatar>Y</span><span class="workspace-user-name" data-profile-name>Your workspace</span></a>
+        </header>
+
+        <div class="workspace-content profile-content">
+          <section class="profile-hero">
+            <div>
+              <p class="eyebrow dark-eyebrow">Account / 01</p>
+              <h1>Your <em>profile.</em></h1>
+              <p>Keep your account details, repair preferences, and workspace identity in one place.</p>
+            </div>
+            <span class="profile-hero-status"><i></i> Local account</span>
+          </section>
+
+          <p id="profile-message" class="profile-message" role="status" aria-live="polite"></p>
+
+          <section class="profile-overview-grid">
+            <article class="profile-card profile-identity-card">
+              <div class="profile-card-kicker">YOUR IDENTITY <span>01</span></div>
+              <div class="profile-avatar-wrap">
+                <div class="profile-avatar-large" data-profile-avatar aria-label="Profile photo">Y</div>
+                <div class="profile-avatar-actions">
+                  <label class="profile-upload-button" for="avatar-upload">Change photo <span>↗</span></label>
+                  <input id="avatar-upload" type="file" accept="image/png,image/jpeg,image/webp" />
+                  <button id="remove-avatar" class="profile-text-button" type="button">Remove photo</button>
+                </div>
+              </div>
+              <h2 data-profile-name>Your workspace</h2>
+              <p data-profile-email>you@example.com</p>
+              <span class="profile-member-badge">Workspace member</span>
+            </article>
+
+            <div class="profile-stats-grid">
+              <article class="profile-stat-card"><span>REPAIRS</span><strong>0</strong><small>Saved repair paths</small></article>
+              <article class="profile-stat-card"><span>ITEMS</span><strong>0</strong><small>Things you track</small></article>
+              <article class="profile-stat-card profile-stat-card-wide"><span>ACCOUNT</span><strong>Active</strong><small>Ready for your next fix</small></article>
+            </div>
+          </section>
+
+          <section class="profile-settings-grid">
+            <article class="profile-card profile-form-card">
+              <div class="profile-card-kicker">ACCOUNT DETAILS <span>02</span></div>
+              <h2>Who are you?</h2>
+              <p class="profile-card-copy">This is how your repair workspace will recognize you.</p>
+              <form id="profile-details-form" class="profile-form">
+                <label for="profile-name-input">Display name</label>
+                <input id="profile-name-input" name="displayName" type="text" autocomplete="name" placeholder="e.g. Carson" required />
+                <label for="profile-email-input">Email address</label>
+                <input id="profile-email-input" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+                <button class="profile-submit" type="submit">Save account details <span>↗</span></button>
+              </form>
+            </article>
+
+            <article class="profile-card profile-form-card">
+              <div class="profile-card-kicker">PASSWORD <span>03</span></div>
+              <h2>Reset access.</h2>
+              <p class="profile-card-copy">Update your password whenever you need a fresh start.</p>
+              <form id="profile-password-form" class="profile-form">
+                <label for="new-password">New password</label>
+                <input id="new-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required />
+                <label for="confirm-password">Confirm password</label>
+                <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Type it again" minlength="8" required />
+                <button class="profile-submit" type="submit">Update password <span>↗</span></button>
+              </form>
+              <small class="profile-security-note">Your password is never shown on this page.</small>
+            </article>
+
+            <article class="profile-card profile-form-card profile-preferences-card">
+              <div class="profile-card-kicker">PREFERENCES <span>04</span></div>
+              <h2>Make it yours.</h2>
+              <p class="profile-card-copy">Choose how repAIr. should help you get to the fix.</p>
+              <form id="profile-preferences-form" class="profile-form">
+                <label for="diagnosis-start">Default diagnosis start</label>
+                <select id="diagnosis-start" name="diagnosisStart">
+                  <option value="ask">Ask me what I know</option>
+                  <option value="database">Start with the item database</option>
+                  <option value="symptom">Start with the symptom</option>
+                </select>
+                <label class="profile-check-row"><input id="repair-tips" name="repairTips" type="checkbox" /> <span>Show repair tips and reminders</span></label>
+                <label class="profile-check-row"><input id="email-updates" name="emailUpdates" type="checkbox" /> <span>Send me occasional repair updates</span></label>
+                <button class="profile-submit" type="submit">Save preferences <span>↗</span></button>
+              </form>
+            </article>
+
+            <article class="profile-card profile-more-card">
+              <div class="profile-card-kicker">MORE CONTROLS <span>05</span></div>
+              <h2>Keep your space tidy.</h2>
+              <div class="profile-control-list">
+                <div><span><b>⌁</b> Your data</span><small>Stored in this browser for now.</small></div>
+                <div><span><b>◎</b> Profile visibility</span><small>Private to your workspace.</small></div>
+                <div><span><b>⌕</b> Help center</span><a href="main.html#how-it-works">How repAIr. works ↗</a></div>
+              </div>
+              <button id="reset-profile" class="profile-danger-button" type="button">Reset local profile data <span>×</span></button>
+            </article>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="profile.js"></script>
+  </body>
+</html>
