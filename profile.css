@@ -1,5 +1,11 @@
+.profile-page .workspace-shell { animation: profile-slide-in .42s cubic-bezier(.22,.8,.25,1) both; transform-origin: right center; }
 .profile-page .workspace-user { color:inherit; text-decoration:none; }
 .profile-page .workspace-user:hover .workspace-user-name { color:var(--ink); }
+.workspace-topbar-actions { align-items:center; display:flex; gap:18px; }
+.profile-close-button { align-items:center; background:transparent; border:1px solid rgba(16,43,67,.24); color:var(--muted); display:flex; font-family:var(--mono); font-size:.59rem; gap:15px; padding:9px 12px; text-transform:uppercase; }
+.profile-close-button span { color:var(--orange); font-size:1.1rem; line-height:.7; }
+.profile-close-button:hover, .profile-close-button:focus-visible { border-color:var(--ink); color:var(--ink); outline:none; }
+.profile-page.profile-is-closing .workspace-shell { animation: profile-slide-out .26s cubic-bezier(.55,.05,.68,.19) both; pointer-events:none; }
 .profile-sidebar-link { color:var(--lime) !important; }
 .profile-content { max-width:1180px; }
 .profile-hero { align-items:end; display:flex; justify-content:space-between; margin-bottom:28px; }
@@ -55,3 +61,6 @@
 .profile-danger-button { background:transparent; border:1px solid rgba(193,82,73,.45); color:#a54843; font-family:var(--mono); font-size:.59rem; margin-top:24px; padding:11px 13px; text-align:left; width:100%; }.profile-danger-button span { float:right; }
 @media (max-width:780px) { .profile-overview-grid, .profile-settings-grid { grid-template-columns:1fr; }.profile-preferences-card, .profile-more-card { grid-column:auto; }.profile-hero { align-items:start; flex-direction:column; gap:22px; }.profile-hero-status { margin:0; }.profile-stats-grid { grid-template-columns:1fr 1fr; } }
 @media (max-width:480px) { .profile-card { padding:19px; }.profile-stats-grid { gap:8px; }.profile-stat-card { min-height:135px; padding:16px; }.profile-stat-card strong { margin-top:30px; } }
+@keyframes profile-slide-in { from { opacity:0; transform:translateX(42px); } to { opacity:1; transform:translateX(0); } }
+@keyframes profile-slide-out { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(42px); } }
+@media (prefers-reduced-motion: reduce) { .profile-page .workspace-shell, .profile-page.profile-is-closing .workspace-shell { animation:none; } }

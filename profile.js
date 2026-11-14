@@ -9,6 +9,11 @@ const passwordForm = document.querySelector('#profile-password-form');
 const preferencesForm = document.querySelector('#profile-preferences-form');
 let profile = loadProfile();
 
+function closeProfile() {
+  document.body.classList.add('profile-is-closing');
+  window.setTimeout(() => { window.location.href = 'workspace.html'; }, 250);
+}
+
 function loadProfile() {
   try { return { ...defaults, ...JSON.parse(window.localStorage.getItem(profileStorageKey) || '{}') }; } catch { return { ...defaults }; }
 }
@@ -81,4 +86,6 @@ document.querySelector('#reset-profile')?.addEventListener('click', () => {
 });
 
 document.querySelector('#logout-button')?.addEventListener('click', () => { window.sessionStorage.removeItem('repairLoggedIn'); window.location.href = 'main.html'; });
+document.querySelector('#profile-close-button')?.addEventListener('click', closeProfile);
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeProfile(); });
 renderProfile();

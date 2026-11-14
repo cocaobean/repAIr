@@ -36,7 +36,10 @@
         <header class="workspace-topbar">
           <button class="mobile-menu" type="button" aria-label="Toggle workspace navigation">☰</button>
           <div class="workspace-breadcrumb"><span>Workspace</span><b>/</b><strong>Profile</strong></div>
-          <a class="workspace-user" href="profile.html" aria-label="Open your profile"><span class="workspace-avatar" data-profile-avatar>Y</span><span class="workspace-user-name" data-profile-name>Your workspace</span></a>
+          <div class="workspace-topbar-actions">
+            <button id="profile-close-button" class="profile-close-button" type="button" aria-label="Close profile and return to workspace">Close <span>×</span></button>
+            <a class="workspace-user" href="profile.html" aria-label="Open your profile"><span class="workspace-avatar" data-profile-avatar>Y</span><span class="workspace-user-name" data-profile-name>Your workspace</span></a>
+          </div>
         </header>
 
         <div class="workspace-content profile-content">
