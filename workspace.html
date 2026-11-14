@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Your repAIr. workspace for diagnosing and planning repairs." />
+    <title>Workspace — repAIr.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="workspace.css" />
+  </head>
+  <body class="workspace-page">
+    <div class="workspace-shell">
+      <aside class="workspace-sidebar">
+        <a class="logo workspace-logo" href="workspace.html" aria-label="repAIr. workspace">rep<span>AI</span>r.</a>
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="workspace-nav" aria-label="Workspace navigation">
+          <a class="active" href="#home"><span>⌂</span> Home</a>
+          <a href="#my-repairs"><span>◷</span> My repairs</a>
+          <a href="#my-items"><span>▣</span> My items</a>
+          <a href="#categories"><span>⌘</span> Item database</a>
+        </nav>
+        <div class="sidebar-label sidebar-label-lower">YOUR SPACE</div>
+        <div class="workspace-sidebar-note"><span class="sidebar-note-mark">+</span><p>Save a diagnosis to keep your repair path handy.</p></div>
+        <div class="sidebar-bottom"><a href="main.html">Public site <span>↗</span></a><button id="logout-button" type="button">Log out <span>×</span></button></div>
+      </aside>
+
+      <main class="workspace-main">
+        <header class="workspace-topbar"><button class="mobile-menu" type="button" aria-label="Toggle workspace navigation">☰</button><div class="workspace-breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div><div class="workspace-user"><span class="workspace-avatar">C</span><span class="workspace-user-name">Your workspace</span></div></header>
+
+        <div class="workspace-content">
+          <section class="workspace-welcome" id="home">
+            <div><p class="eyebrow dark-eyebrow">Repair workspace / 01</p><h1>What are we<br /><em>fixing today?</em></h1><p>Start with a category, or tell the AI what’s happening in your own words.</p></div>
+            <div class="workspace-status"><span class="workspace-status-dot"></span> Workspace ready</div>
+          </section>
+
+          <section class="ai-diagnose-card" aria-labelledby="ai-diagnose-title">
+            <div class="ai-card-header"><span class="ai-spark">✦</span><span>AI DIAGNOSE</span><span class="ai-card-step">START HERE / 01</span></div>
+            <div class="ai-card-body"><div><h2 id="ai-diagnose-title">Describe what’s<br />going on.</h2><p>No model number? No problem. Give us the symptom and we’ll help you identify the item, narrow down the issue, and choose a next step.</p></div><form id="workspace-diagnose-form" class="workspace-diagnose-form"><label class="sr-only" for="workspace-issue">Describe your issue</label><textarea id="workspace-issue" name="issue" rows="3" placeholder="e.g. My laptop gets hot and shuts down"></textarea><button type="submit">Start AI diagnosis <span>↗</span></button></form></div>
+          </section>
+
+          <section class="workspace-section" id="categories"><div class="workspace-section-heading"><div><p class="eyebrow dark-eyebrow">Item database</p><h2>Find any item.</h2><p class="workspace-section-description">Browse by category to find the thing, model, or repair path you need.</p></div><a href="database.html">Open database <span>↗</span></a></div><div class="workspace-category-grid"><a class="workspace-category workspace-category-featured" href="database.html?category=Electronics"><span>01</span><strong>Electronics</strong><small>Phones, laptops, cameras & consoles</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Home"><span>02</span><strong>Home</strong><small>Appliances, plumbing, furniture & lighting</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Vehicles"><span>03</span><strong>Vehicles</strong><small>Cars, bikes, scooters & motorcycles</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Clothing%20%26%20gear"><span>04</span><strong>Clothing & gear</strong><small>Shoes, bags, jackets & outdoor kit</small><b>↗</b></a></div></section>
+
+          <section class="workspace-section" id="my-items"><div class="workspace-section-heading"><div><p class="eyebrow dark-eyebrow">Your things</p><h2>My items.</h2></div><a href="#my-items">Add an item <span>＋</span></a></div><div class="workspace-items-grid"><article class="workspace-item-card"><div class="workspace-item-topline"><span class="workspace-item-icon">▣</span><span class="workspace-item-count">0 repairs</span></div><strong>Start adding your things.</strong><p>Keep models, serial details, and repair history together.</p><button type="button" class="workspace-add-item">＋ Add your first item</button></article><article class="workspace-item-card workspace-item-card-dashed"><span class="workspace-item-plus">＋</span><strong>Track a device, appliance, or vehicle.</strong><p>Build your personal repair library as you go.</p></article></div></section>
+
+          <section class="workspace-section workspace-recent-section" id="my-repairs"><div class="workspace-section-heading"><div><p class="eyebrow dark-eyebrow">Your activity</p><h2>My repairs.</h2></div><a href="#ai-diagnose-title">New diagnosis <span>↗</span></a></div><div class="workspace-empty-state"><span>◷</span><div><strong>Your saved repair paths will show up here.</strong><p>Start an AI diagnosis to create your first repair history entry.</p></div><a href="#ai-diagnose-title">Start now <span>↗</span></a></div></section>
+        </div>
+      </main>
+    </div>
+    <script src="workspace.js"></script>
+  </body>
+</html>

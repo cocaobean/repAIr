@@ -1,0 +1,26 @@
+.login-page { background:var(--ink); color:#fff; min-height:100vh; }
+.login-header { position:relative; }
+.login-header .logo { color:#fff; }
+.login-back { color:rgba(255,255,255,.65); font-family:var(--mono); font-size:.63rem; }
+.login-back span { color:var(--orange); font-size:1rem; margin-left:12px; }
+.login-shell { display:grid; gap:8vw; grid-template-columns:minmax(300px,510px) minmax(220px,330px); justify-content:center; min-height:calc(100vh - 85px); padding:75px 6vw 100px; }
+.login-card { align-self:center; background:var(--lime); color:var(--ink); padding:42px 44px 38px; }
+.login-card h1 { font-size:clamp(3.6rem,7vw,6.5rem); line-height:.85; margin:29px 0 24px; }
+.login-card h1 em { color:var(--orange); }
+.login-copy { color:rgba(24,34,31,.66); font-size:.82rem; line-height:1.55; margin-bottom:30px; max-width:320px; }
+.login-form { display:flex; flex-direction:column; }
+.login-form > label { font-family:var(--mono); font-size:.61rem; margin:17px 0 8px; }
+.login-form > input:not([type=checkbox]) { background:rgba(255,255,255,.65); border:1px solid rgba(24,34,31,.17); border-radius:2px; color:var(--ink); font-size:.8rem; outline:0; padding:14px 13px; }
+.login-form > input:focus { border-color:var(--orange); }
+.login-options { align-items:center; display:flex; font-family:var(--mono); font-size:.58rem; justify-content:space-between; margin:18px 0 25px; }
+.remember-option { align-items:center; display:flex; gap:7px; }
+.remember-option input { accent-color:var(--orange); height:13px; margin:0; width:13px; }
+.login-options a { border-bottom:1px solid var(--ink); padding-bottom:3px; }
+.login-submit { background:var(--ink); color:#fff; font-size:.73rem; padding:16px 18px; text-align:left; }
+.login-submit span { color:var(--lime); float:right; }
+.login-note { color:rgba(24,34,31,.56); font-family:var(--mono); font-size:.58rem; line-height:1.5; margin:25px 0 0; }
+.login-aside { align-self:center; border-top:1px solid rgba(255,255,255,.23); color:#fff; padding-top:20px; position:relative; }
+.login-aside-number { color:var(--lime); font-family:var(--mono); font-size:.62rem; }
+.login-aside p { font-size:clamp(2rem,4vw,3.5rem); letter-spacing:-.08em; line-height:.9; margin:55px 0 0; max-width:240px; }
+.login-aside-arrow { bottom:0; color:var(--orange); font-size:2rem; position:absolute; right:0; }
+@media (max-width:700px) { .login-header { padding:20px 6vw; }.login-shell { display:block; padding:45px 6vw 70px; }.login-card { padding:28px 23px 30px; }.login-aside { margin-top:48px; padding-bottom:35px; }.login-aside p { margin-top:32px; } }

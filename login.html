@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Log in to your repAIr. repair workspace." />
+    <title>Log in — repAIr.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="login.css" />
+  </head>
+  <body class="login-page">
+    <header class="site-header login-header"><a class="logo" href="main.html">rep<span>AI</span>r.</a><a class="login-back" href="main.html">Back to main <span>×</span></a></header>
+    <main class="login-shell">
+      <section class="login-card">
+        <p class="eyebrow dark-eyebrow">Your repair workspace</p>
+        <h1>Welcome<br /><em>back.</em></h1>
+        <p class="login-copy">Log in to save your repair paths and pick up where you left off.</p>
+        <form id="login-form" class="login-form">
+          <label for="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          <div class="login-options"><label class="remember-option"><input type="checkbox" name="remember" /> <span>Remember me</span></label><a href="main.html#how-it-works">Why repAIr.?</a></div>
+          <button class="login-submit" type="submit">Continue to repairs <span>↗</span></button>
+        </form>
+        <p class="login-note">New here? Your first diagnosis starts with one question.</p>
+      </section>
+      <aside class="login-aside"><span class="login-aside-number">01</span><p>Keep useful things in use.</p><span class="login-aside-arrow">↗</span></aside>
+    </main>
+    <script src="login.js"></script>
+  </body>
+</html>

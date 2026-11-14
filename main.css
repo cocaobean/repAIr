@@ -1,0 +1,45 @@
+.main-page { background:var(--paper); }
+.main-header { background:var(--ink); color:#fff; position:relative; }
+.main-header nav a { color:rgba(255,255,255,.58); }
+.main-header nav a.active, .main-header nav a:hover { color:var(--lime); }
+.main-header-button { border:1px solid rgba(255,255,255,.35); border-radius:30px; color:#fff; font-size:.73rem; padding:11px 16px; }
+.main-header-button span { color:var(--lime); margin-left:13px; }
+.show-hero { background:var(--ink); color:#fff; display:grid; gap:6vw; grid-template-columns:minmax(0,1fr) minmax(360px,.8fr); min-height:650px; padding:85px 8vw 110px; }
+.show-hero-copy { align-self:center; max-width:670px; }
+.show-hero .eyebrow { align-items:center; display:flex; gap:9px; }
+.show-hero h1 { font-size:clamp(4rem,8.5vw,8.6rem); margin:35px 0 30px; }
+.show-hero h1 em { color:var(--lime); }
+.show-hero-text { color:rgba(255,255,255,.63); font-size:.94rem; line-height:1.65; margin-bottom:34px; max-width:470px; }
+.show-actions { align-items:center; display:flex; flex-wrap:wrap; gap:25px; }
+.show-text-link { border-bottom:1px solid rgba(255,255,255,.4); color:rgba(255,255,255,.75); font-family:var(--mono); font-size:.63rem; padding-bottom:5px; }
+.show-text-link span { color:var(--lime); font-size:.9rem; margin-left:12px; }
+.show-hero-art { min-height:420px; overflow:hidden; position:relative; }
+.show-art-orbit { border:1px solid rgba(210,243,107,.2); border-radius:50%; left:50%; position:absolute; top:50%; transform:translate(-50%,-50%); }
+.show-art-orbit-one { height:390px; width:390px; }
+.show-art-orbit-two { height:570px; width:570px; }
+.show-art-card { background:var(--lime); color:var(--ink); padding:22px; position:absolute; width:245px; }
+.show-art-card span { color:var(--orange); display:block; font-family:var(--mono); font-size:.58rem; letter-spacing:.1em; margin-bottom:48px; }
+.show-art-card strong { display:block; font-size:1.16rem; letter-spacing:-.05em; margin-bottom:8px; }
+.show-art-card small { color:rgba(24,34,31,.65); font-size:.7rem; line-height:1.45; }
+.show-art-card-top { right:3%; top:7%; transform:rotate(4deg); }
+.show-art-card-bottom { bottom:8%; left:4%; transform:rotate(-5deg); }
+.show-art-mark { color:var(--orange); font-size:2rem; left:48%; position:absolute; top:47%; transform:rotate(16deg); }
+.show-intro { background:var(--cream); padding:130px 8vw; }
+.show-intro h2, .show-section-heading h2, .show-cta h2 { font-size:clamp(2.8rem,6vw,5.8rem); letter-spacing:-.09em; line-height:.86; margin:0; }
+.show-intro h2 { margin-bottom:34px; }
+.show-intro h2 em, .show-section-heading h2 em { color:var(--orange); }
+.show-intro > p:last-child { color:var(--muted); font-size:.9rem; line-height:1.65; margin:38px 0 0; max-width:510px; }
+.show-features { display:grid; gap:10vw; grid-template-columns:.75fr 1.25fr; padding:130px 8vw; }
+.show-section-heading .eyebrow { margin-bottom:38px; }
+.show-feature-list { border-top:1px solid var(--line); }
+.show-feature-list article { border-bottom:1px solid var(--line); display:grid; gap:20px; grid-template-columns:45px 1fr; padding:28px 0; }
+.show-feature-list article > span { color:var(--orange); font-family:var(--mono); font-size:.62rem; }
+.show-feature-list h3 { font-size:1.08rem; letter-spacing:-.05em; margin:0 0 10px; }
+.show-feature-list p { color:var(--muted); font-size:.78rem; line-height:1.6; margin:0; max-width:360px; }
+.show-cta { align-items:center; background:var(--lime); display:flex; justify-content:space-between; padding:105px 8vw; }
+.show-cta h2 { margin:0; }
+.show-cta h2 em { color:var(--ink); }
+.show-cta-button { background:var(--ink); border-radius:3px; color:#fff; font-size:.73rem; padding:17px 20px; }
+.show-cta-button span { color:var(--lime); margin-left:15px; }
+@media (max-width:900px) { .show-hero { grid-template-columns:1fr; }.show-hero-art { max-width:620px; width:100%; }.show-features { gap:55px; grid-template-columns:1fr; } }
+@media (max-width:650px) { .main-header { padding:20px 6vw; }.main-header nav { display:none; }.main-header-button { font-size:.63rem; padding:9px 11px; }.show-hero { min-height:0; padding:65px 6vw 80px; }.show-hero h1 { font-size:4.35rem; }.show-hero-art { min-height:360px; }.show-art-orbit-one { height:290px; width:290px; }.show-art-orbit-two { height:430px; width:430px; }.show-art-card { width:205px; padding:18px; }.show-art-card span { margin-bottom:32px; }.show-intro, .show-features { padding:85px 6vw; }.show-cta { align-items:start; flex-direction:column; gap:35px; padding:85px 6vw; } }

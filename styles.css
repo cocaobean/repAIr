@@ -1,4 +1,4 @@
-:root { --ink:#18221f; --muted:#64706a; --paper:#f4f3ed; --cream:#e7e7dc; --lime:#d2f36b; --orange:#ff734d; --line:rgba(24,34,31,.16); --display:'Space Grotesk',sans-serif; --mono:'DM Mono',monospace; }
+:root { --ink:#102b43; --muted:#60788d; --paper:#f2f7fb; --cream:#dceaf3; --lime:#bfe8f7; --orange:#2e8bc7; --line:rgba(16,43,67,.16); --display:'Space Grotesk',sans-serif; --mono:'DM Mono',monospace; }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--display); }
@@ -8,7 +8,7 @@ a { color:inherit; text-decoration:none; }
 button { border:0; cursor:pointer; }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .site-header { align-items:center; display:flex; justify-content:space-between; padding:24px 5.5vw; position:absolute; top:0; width:100%; z-index:5; }
-.logo { font-size:1.4rem; font-weight:700; letter-spacing:-.08em; }
+.logo { color:#fff; display:inline-block; font-size:1.4rem; font-weight:700; letter-spacing:-.08em; min-width:3.45rem; white-space:nowrap; }
 .logo span { color:var(--orange); }
 nav { display:flex; gap:34px; margin-left:auto; margin-right:38px; }
 nav a { color:rgba(255,255,255,.68); font-size:.78rem; }
@@ -23,6 +23,7 @@ nav a:hover { color:var(--lime); }
 .hero .eyebrow { align-items:center; display:flex; gap:9px; justify-content:center; }
 .live-dot { background:var(--lime); border-radius:50%; box-shadow:0 0 0 5px rgba(210,243,107,.12); height:6px; width:6px; }
 h1, h2, h3, p { margin-top:0; }
+.hero, .how-section, .show-hero, .login-page, .diagnosis-page { background-image:linear-gradient(rgba(191,232,247,.055) 1px, transparent 1px),linear-gradient(90deg,rgba(191,232,247,.055) 1px, transparent 1px); background-size:36px 36px; }
 h1 { font-size:clamp(4.3rem,11vw,9.5rem); letter-spacing:-.1em; line-height:.84; margin:39px 0 34px; position:relative; }
 h1 em, h2 em { color:var(--lime); font-family:Georgia,serif; font-weight:400; letter-spacing:-.08em; }
 .hero-copy { color:rgba(255,255,255,.65); font-size:.95rem; line-height:1.6; margin:0 auto 35px; max-width:470px; position:relative; }
