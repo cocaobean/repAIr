@@ -4,6 +4,7 @@ const form = document.querySelector('#diagnosis-form');
 const input = document.querySelector('#issue-search');
 const authLinks = document.querySelectorAll('[data-auth-link]');
 const workspaceLinks = document.querySelectorAll('[data-workspace-link]');
+async function syncPublicAccount() {
 const publicUser = await getUser();
 const loggedIn = Boolean(publicUser?.email_confirmed_at);
 
@@ -51,6 +52,9 @@ workspaceLinks.forEach(link => {
     ? (link.classList.contains('show-cta-button') ? 'Enter the repair workspace' : 'Enter workspace')
     : (link.classList.contains('show-cta-button') ? 'Log in to enter the workspace' : 'Log in to start');
 });
+}
+syncPublicAccount();
+window.addEventListener('repair:auth', syncPublicAccount);
 
 const revealSelectors = [
   '.hero > .eyebrow', '.hero > h1', '.hero > .hero-copy', '.hero > .search-box', '.hero > .suggestions', '.hero > .hero-note',
