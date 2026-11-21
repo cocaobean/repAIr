@@ -54,9 +54,13 @@
 .sidebar-close { display:none; }
 .sidebar-backdrop { display:none; }
 @media (min-width:651px) {
+  .workspace-sidebar .workspace-logo { margin-bottom:18px; }
+  .workspace-sidebar .sidebar-toggle { align-self:flex-start; color:var(--lime); border-color:transparent; margin:0 0 14px 3px; }
+  .workspace-sidebar .sidebar-toggle:hover { background:rgba(191,232,247,.12); }
   .workspace-shell.sidebar-collapsed { grid-template-columns:80px minmax(0,1fr); }
   .sidebar-collapsed .workspace-sidebar { padding:28px 10px 24px; }
-  .sidebar-collapsed .workspace-logo { font-size:1rem; margin:8px 0 60px; text-align:center; }
+  .sidebar-collapsed .workspace-logo { font-size:1rem; margin:8px 0 18px; text-align:center; }
+  .sidebar-collapsed .sidebar-toggle { align-self:center; margin-left:0; }
   .sidebar-collapsed .sidebar-label, .sidebar-collapsed .workspace-sidebar-note, .sidebar-collapsed .sidebar-link-label { display:none; }
   .sidebar-collapsed .workspace-nav a { justify-content:center; padding:12px; }
   .sidebar-collapsed .sidebar-bottom a, .sidebar-collapsed .sidebar-bottom button { justify-content:center; min-height:36px; }

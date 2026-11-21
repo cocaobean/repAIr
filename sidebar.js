@@ -5,6 +5,8 @@
   if (!sidebar || !toggle) return;
 
   const main = shell.querySelector('.workspace-main');
+  const topbar = toggle.parentElement;
+  const brand = sidebar.querySelector('.workspace-logo');
   const mobile = window.matchMedia('(max-width:650px)');
   const preferenceKey = 'repairSidebarCollapsed';
   let collapsed = false;
@@ -14,7 +16,7 @@
   sidebar.id = 'workspace-sidebar';
   toggle.classList.add('sidebar-toggle');
   toggle.setAttribute('aria-controls', sidebar.id);
-  toggle.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m5-11 3 3-3 3"/></svg>';
+  toggle.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
 
   sidebar.querySelectorAll('.workspace-nav a, .sidebar-bottom a, .sidebar-bottom button').forEach(link => {
     const textNodes = Array.from(link.childNodes).filter(node => node.nodeType === Node.TEXT_NODE);
@@ -46,6 +48,8 @@
   shell.append(backdrop);
 
   function render() {
+    if (mobile.matches && toggle.parentElement !== topbar) topbar.prepend(toggle);
+    else if (!mobile.matches && toggle.parentElement !== sidebar) brand.insertAdjacentElement('afterend', toggle);
     const isOpen = mobile.matches && open;
     shell.classList.toggle('sidebar-collapsed', !mobile.matches && collapsed);
     shell.classList.toggle('sidebar-open', isOpen);
