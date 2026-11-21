@@ -4,6 +4,8 @@ Start the local site with `node server.js`, then open http://127.0.0.1:4173/.
 
 ## Supabase account setup
 
+repAIr uses its own Supabase project, `ywvhkyjlwgeeoxlhvjpq`, in the Youth Power Circle organization. Its accounts and database are separate from the `youth-power-circle` website project. The production site URL and public/local login and profile return URLs have been configured.
+
 1. Create or select the repAIr Supabase project. Enable the Email provider and Confirm email under Authentication.
 2. Put the project URL and public publishable key (or legacy anon key) in `auth-config.js`. This file is intentionally public. Never use a secret or service-role key.
 3. Under Authentication → URL Configuration set the Site URL to `https://repair-henna.vercel.app` and allow these redirect URLs:
