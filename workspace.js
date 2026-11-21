@@ -1,7 +1,5 @@
-const isLoggedIn = window.sessionStorage.getItem('repairLoggedIn') === 'true';
-if (!isLoggedIn) {
-  window.location.replace('login.html?next=workspace.html');
-}
+import { requireUser, getProfile, signOut } from './auth.js';
+await requireUser();
 
 const diagnoseForm = document.querySelector('#workspace-diagnose-form');
 const issueInput = document.querySelector('#workspace-issue');
@@ -12,13 +10,14 @@ function workspaceInitials(name) {
 }
 
 function syncWorkspaceProfile() {
-  let profile = {};
-  try { profile = JSON.parse(window.localStorage.getItem('repairProfile') || '{}'); } catch { profile = {}; }
+  const profile = getProfile();
   const name = profile.displayName || 'Your workspace';
   document.querySelectorAll('[data-profile-name]').forEach(element => { element.textContent = name; });
   document.querySelectorAll('[data-profile-avatar]').forEach(element => {
-    if (profile.avatar) element.innerHTML = `<img src="${profile.avatar}" alt="${name} profile photo" />`;
-    else element.textContent = workspaceInitials(name);
+    element.replaceChildren();
+    if (profile.avatar) {
+      const image = document.createElement('img'); image.src = profile.avatar; image.alt = `${name} profile photo`; element.append(image);
+    } else element.textContent = workspaceInitials(name);
   });
 }
 
@@ -37,7 +36,6 @@ diagnoseForm?.addEventListener('submit', event => {
   window.location.href = issue ? `diagnosis.html?issue=${encodeURIComponent(issue)}` : 'diagnosis.html';
 });
 
-document.querySelector('#logout-button')?.addEventListener('click', () => {
-  window.sessionStorage.removeItem('repairLoggedIn');
-  window.location.href = 'main.html';
+document.querySelector('#logout-button')?.addEventListener('click', async () => {
+  try { await signOut(); } catch (error) { window.alert(error.message); }
 });

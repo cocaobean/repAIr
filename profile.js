@@ -1,7 +1,6 @@
-const profileLoggedIn = window.sessionStorage.getItem('repairLoggedIn') === 'true';
-if (!profileLoggedIn) window.location.replace('login.html?next=profile.html');
-
-const profileStorageKey = 'repairProfile';
+import { requireUser, getProfile, profileKey, getClient, signOut } from './auth.js';
+await requireUser();
+const profileStorageKey = profileKey();
 const defaults = { displayName:'Your workspace', email:'you@example.com', avatar:'', diagnosisStart:'ask', repairTips:true, emailUpdates:false, passwordUpdatedAt:'' };
 const message = document.querySelector('#profile-message');
 const detailsForm = document.querySelector('#profile-details-form');
@@ -14,9 +13,7 @@ function closeProfile() {
   window.setTimeout(() => { window.location.href = 'workspace.html'; }, 250);
 }
 
-function loadProfile() {
-  try { return { ...defaults, ...JSON.parse(window.localStorage.getItem(profileStorageKey) || '{}') }; } catch { return { ...defaults }; }
-}
+function loadProfile() { return { ...defaults, ...getProfile() }; }
 
 function saveProfile() { window.localStorage.setItem(profileStorageKey, JSON.stringify(profile)); }
 function initials(name) { return String(name || defaults.displayName).trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'Y'; }
@@ -27,8 +24,10 @@ function renderProfile() {
   document.querySelectorAll('[data-profile-name]').forEach(element => { element.textContent = name; });
   document.querySelectorAll('[data-profile-email]').forEach(element => { element.textContent = profile.email || defaults.email; });
   document.querySelectorAll('[data-profile-avatar]').forEach(element => {
-    if (profile.avatar) element.innerHTML = `<img src="${profile.avatar}" alt="${name} profile photo" />`;
-    else element.textContent = initials(name);
+    element.replaceChildren();
+    if (profile.avatar) {
+      const image = document.createElement('img'); image.src = profile.avatar; image.alt = `${name} profile photo`; element.append(image);
+    } else element.textContent = initials(name);
   });
   const nameInput = document.querySelector('#profile-name-input');
   const emailInput = document.querySelector('#profile-email-input');
@@ -53,23 +52,39 @@ document.querySelector('#avatar-upload')?.addEventListener('change', event => {
 
 document.querySelector('#remove-avatar')?.addEventListener('click', () => { profile.avatar = ''; saveProfile(); renderProfile(); showMessage('Profile photo removed.'); });
 
-detailsForm?.addEventListener('submit', event => {
+detailsForm?.addEventListener('submit', async event => {
   event.preventDefault();
   const formData = new FormData(detailsForm);
-  profile.displayName = String(formData.get('displayName') || '').trim();
-  profile.email = String(formData.get('email') || '').trim();
-  saveProfile(); renderProfile(); showMessage('Account details saved.');
+  const displayName = String(formData.get('displayName') || '').trim();
+  const email = String(formData.get('email') || '').trim();
+  if (!displayName) return showMessage('Enter a username.');
+  const button = detailsForm.querySelector('[type=submit]'); button.disabled = true;
+  try {
+    const client = await getClient();
+    const emailChanged = email !== profile.email;
+    const { error } = await client.auth.updateUser({ data:{displayName}, ...(emailChanged ? {email} : {}) }, {emailRedirectTo:new URL('profile.html', window.location.href).href});
+    if (error) throw error;
+    profile = loadProfile(); saveProfile(); renderProfile();
+    showMessage(emailChanged ? 'Username saved. Check your email to confirm the address change.' : 'Account details saved.');
+  } catch (error) { showMessage(error.message); }
+  finally { button.disabled = false; }
 });
 
-passwordForm?.addEventListener('submit', event => {
+passwordForm?.addEventListener('submit', async event => {
   event.preventDefault();
   const formData = new FormData(passwordForm);
   const password = String(formData.get('password') || '');
   const confirmation = String(formData.get('confirmPassword') || '');
   if (password.length < 8) return showMessage('Use at least 8 characters for your password.');
   if (password !== confirmation) return showMessage('The passwords do not match yet.');
-  profile.passwordUpdatedAt = new Date().toISOString();
-  saveProfile(); passwordForm.reset(); showMessage('Password reset complete for this local demo account.');
+  const button = passwordForm.querySelector('[type=submit]'); button.disabled = true;
+  try {
+    const client = await getClient();
+    const { error } = await client.auth.updateUser({password});
+    if (error) throw error;
+    passwordForm.reset(); showMessage('Your password has been updated.');
+  } catch (error) { showMessage(error.message); }
+  finally { button.disabled = false; }
 });
 
 preferencesForm?.addEventListener('submit', event => {
@@ -82,10 +97,13 @@ preferencesForm?.addEventListener('submit', event => {
 
 document.querySelector('#reset-profile')?.addEventListener('click', () => {
   if (!window.confirm('Reset your local profile details and photo?')) return;
-  profile = { ...defaults }; saveProfile(); renderProfile(); showMessage('Local profile data reset.');
+  window.localStorage.removeItem(profileStorageKey);
+  profile = loadProfile(); renderProfile(); showMessage('Local preferences and photo reset.');
 });
 
-document.querySelector('#logout-button')?.addEventListener('click', () => { window.sessionStorage.removeItem('repairLoggedIn'); window.location.href = 'main.html'; });
+document.querySelector('#logout-button')?.addEventListener('click', async () => {
+  try { await signOut(); } catch (error) { showMessage(error.message); }
+});
 document.querySelector('#profile-close-button')?.addEventListener('click', closeProfile);
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeProfile(); });
 renderProfile();

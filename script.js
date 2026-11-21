@@ -1,11 +1,14 @@
+import { getUser, getProfile } from './auth.js';
+
 const form = document.querySelector('#diagnosis-form');
 const input = document.querySelector('#issue-search');
 const authLinks = document.querySelectorAll('[data-auth-link]');
 const workspaceLinks = document.querySelectorAll('[data-workspace-link]');
-const loggedIn = window.sessionStorage.getItem('repairLoggedIn') === 'true';
+const publicUser = await getUser();
+const loggedIn = Boolean(publicUser?.email_confirmed_at);
 
 function loadPublicProfile() {
-  try { return JSON.parse(window.localStorage.getItem('repairProfile') || '{}'); } catch { return {}; }
+  return getProfile(publicUser);
 }
 
 function getInitials(name) {
@@ -61,49 +64,34 @@ const revealSelectors = [
 const revealItems = document.querySelectorAll(revealSelectors.join(','));
 
 if (revealItems.length) {
-  revealItems.forEach((item, index) => {
-    item.classList.add('scroll-reveal');
-    item.style.setProperty('--reveal-delay', `${Math.min(index % 4, 3) * 70}ms`);
-    if (item.getBoundingClientRect().top < window.innerHeight * .92) item.dataset.revealed = 'true';
-  });
+  revealItems.forEach(item => item.classList.add('scroll-reveal'));
 
-  let lastScrollY = window.scrollY;
   let scrollTicking = false;
   const updateScrollMotion = () => {
-    const currentScrollY = window.scrollY;
-    const scrollingDown = currentScrollY >= lastScrollY;
     const viewportHeight = window.innerHeight;
+    const fadeDistance = Math.min(120, viewportHeight * .18);
 
-    revealItems.forEach(item => {
+    // Measure before writing styles; visibility follows position in either direction.
+    const opacities = Array.from(revealItems, item => {
       const rect = item.getBoundingClientRect();
-      if (scrollingDown) {
-        if (rect.bottom < -18) {
-          item.classList.add('scroll-exit');
-          item.classList.remove('is-visible', 'reveal-hidden');
-        } else if (rect.top > viewportHeight * .08 && rect.top < viewportHeight * .92 && item.dataset.revealed !== 'true') {
-          item.dataset.revealed = 'true';
-          item.classList.add('reveal-hidden');
-          window.requestAnimationFrame(() => {
-            item.classList.remove('reveal-hidden');
-            item.classList.add('is-visible');
-          });
-        }
-      } else if (rect.bottom > 0 && rect.top < viewportHeight) {
-        item.classList.remove('scroll-exit', 'reveal-hidden');
-        item.classList.add('is-visible');
-      }
+      const range = Math.max(1, Math.min(fadeDistance, rect.height));
+      return Math.max(0, Math.min(1, rect.bottom / range, (viewportHeight - rect.top) / range));
     });
 
-    lastScrollY = currentScrollY;
+    revealItems.forEach((item, index) => {
+      item.style.setProperty('--scroll-opacity', opacities[index].toFixed(3));
+    });
     scrollTicking = false;
   };
 
-  window.addEventListener('scroll', () => {
+  const scheduleScrollMotion = () => {
     if (!scrollTicking) {
       window.requestAnimationFrame(updateScrollMotion);
       scrollTicking = true;
     }
-  }, { passive:true });
+  };
+  window.addEventListener('scroll', scheduleScrollMotion, { passive:true });
+  window.addEventListener('resize', scheduleScrollMotion);
 }
 
 function startDiagnosis(value = '') {

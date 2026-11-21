@@ -1,8 +1,5 @@
-const loggedIn = window.sessionStorage.getItem('repairLoggedIn') === 'true';
-if (!loggedIn) {
-  const destination = `diagnosis.html${window.location.search}`;
-  window.location.replace(`login.html?next=${encodeURIComponent(destination)}`);
-}
+import { requireUser } from './auth.js';
+await requireUser();
 
 const params = new URLSearchParams(window.location.search);
 const initialIssue = params.get('issue') || '';

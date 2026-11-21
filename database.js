@@ -1,3 +1,6 @@
+import { requireUser } from './auth.js';
+await requireUser();
+
 const database = {
   Electronics: { icon:'◉', description:'Devices, screens, cameras, consoles, and the parts inside them.', items:{ phones:{name:'Phones',icon:'▯',description:'Smartphones, feature phones, and mobile devices.',models:['Smartphone','Android phone','Feature phone']}, laptops:{name:'Laptops',icon:'▱',description:'Portable computers, notebooks, and 2-in-1s.',models:['Mac laptop','Windows laptop','Chromebook']}, cameras:{name:'Cameras',icon:'▣',description:'Digital cameras, lenses, and compact systems.',models:['Mirrorless camera','DSLR camera','Point-and-shoot camera']}, consoles:{name:'Game consoles',icon:'▭',description:'Home consoles, handhelds, and controllers.',models:['Home console','Handheld console','Gaming controller']} } },
   Home: { icon:'⌂', description:'Appliances, furniture, plumbing, lighting, and everyday home systems.', items:{ washers:{name:'Washing machines',icon:'◌',description:'Front-load, top-load, and compact washers.',models:['Front-load washer','Top-load washer','Compact washer']}, coffee:{name:'Coffee makers',icon:'▥',description:'Drip machines, espresso makers, and grinders.',models:['Drip coffee maker','Espresso machine','Pod coffee maker']}, faucets:{name:'Faucets',icon:'⌁',description:'Kitchen, bathroom, and utility faucets.',models:['Kitchen faucet','Bathroom faucet','Utility faucet']}, lights:{name:'Lighting',icon:'✦',description:'Lamps, fixtures, switches, and smart lighting.',models:['Smart bulb','LED light strip','Ceiling light fixture']} } },
@@ -32,7 +35,6 @@ const searchInput = document.querySelector('#database-search-input');
 const specifyForm = document.querySelector('#specify-form');
 const specifyStatus = document.querySelector('#specify-status');
 
-if (window.sessionStorage.getItem('repairLoggedIn') !== 'true') window.location.replace(`login.html?next=${encodeURIComponent(`database.html${window.location.search}`)}`);
 
 function card(link, number, icon, name, description, featured = false) { return `<a class="database-card${featured ? ' database-card-featured' : ''}" href="${link}"><span class="database-card-number">${number}</span><span class="database-card-icon">${icon}</span><strong>${name}</strong><small>${description}</small><span class="database-card-arrow">↗</span></a>`; }
 

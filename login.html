@@ -12,24 +12,47 @@
     <link rel="stylesheet" href="login.css" />
   </head>
   <body class="login-page">
-    <header class="site-header login-header"><a class="logo" href="main.html">rep<span>AI</span>r.</a><a class="login-back" href="main.html">Back to main <span>×</span></a></header>
+    <header class="site-header login-header"><a class="logo" href="main.html">rep<span>AI</span>r.</a><a class="login-back" href="index.html">Back <span>×</span></a></header>
     <main class="login-shell">
       <section class="login-card">
         <p class="eyebrow dark-eyebrow">Your repair workspace</p>
-        <h1>Welcome<br /><em>back.</em></h1>
-        <p class="login-copy">Log in to save your repair paths and pick up where you left off.</p>
-        <form id="login-form" class="login-form">
+        <h1 id="auth-heading">Welcome back.</h1>
+        <p id="auth-copy" class="login-copy">Sign in to pick up where you left off.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Account access">
+          <button id="signin-tab" type="button" role="tab" aria-controls="login-form" aria-selected="true" data-auth-mode="signin">Sign in</button>
+          <button id="signup-tab" type="button" role="tab" aria-controls="signup-form" aria-selected="false" tabindex="-1" data-auth-mode="signup">Sign up</button>
+        </div>
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        <form id="login-form" class="login-form" data-auth-form="signin" role="tabpanel" aria-labelledby="signin-tab">
           <label for="login-email">Email address</label>
           <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
           <label for="login-password">Password</label>
           <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
-          <div class="login-options"><label class="remember-option"><input type="checkbox" name="remember" /> <span>Remember me</span></label><a href="main.html#how-it-works">Why repAIr.?</a></div>
-          <button class="login-submit" type="submit">Continue to repairs <span>↗</span></button>
+          <div class="login-options"><button class="auth-text-button" type="button" data-show-auth="forgot">Forgot password?</button><button id="resend-confirmation" class="auth-text-button" type="button">Resend confirmation</button></div>
+          <button class="login-submit" type="submit">Sign in <span>↗</span></button>
         </form>
-        <p class="login-note">New here? Your first diagnosis starts with one question.</p>
+        <form id="signup-form" class="login-form" data-auth-form="signup" role="tabpanel" aria-labelledby="signup-tab" hidden>
+          <label for="signup-name">Username</label><input id="signup-name" name="name" autocomplete="nickname" maxlength="60" required />
+          <label for="signup-email">Email address</label><input id="signup-email" name="email" type="email" autocomplete="email" required />
+          <label for="signup-password">Password</label><input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
+          <label for="signup-confirm">Confirm password</label><input id="signup-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required />
+          <p class="login-note">We’ll send you an email to confirm your account.</p>
+          <button class="login-submit" type="submit">Create account <span>↗</span></button>
+        </form>
+        <form id="forgot-form" class="login-form" data-auth-form="forgot" hidden>
+          <label for="forgot-email">Email address</label><input id="forgot-email" name="email" type="email" autocomplete="email" required />
+          <button class="login-submit" type="submit">Send reset link <span>↗</span></button>
+          <button class="auth-text-button" type="button" data-show-auth="signin">Back to sign in</button>
+        </form>
+        <form id="reset-form" class="login-form" data-auth-form="reset" hidden>
+          <label for="reset-password">New password</label><input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+          <label for="reset-confirm">Confirm password</label><input id="reset-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required />
+          <button class="login-submit" type="submit">Save new password <span>↗</span></button>
+          <button class="auth-text-button" type="button" data-show-auth="forgot">Request a new reset link</button>
+        </form>
       </section>
       <aside class="login-aside"><span class="login-aside-number">01</span><p>Keep useful things in use.</p><span class="login-aside-arrow">↗</span></aside>
     </main>
-    <script src="login.js"></script>
+    <script type="module" src="login.js"></script>
   </body>
 </html>
