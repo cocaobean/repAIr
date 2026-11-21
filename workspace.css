@@ -36,3 +36,39 @@
 .workspace-recent-section { margin-bottom:0; }.workspace-empty-state { align-items:center; border:1px dashed rgba(16,43,67,.3); display:flex; gap:16px; padding:26px 22px; }.workspace-empty-state > span { color:var(--orange); font-size:1.4rem; }.workspace-empty-state strong { font-size:.8rem; }.workspace-empty-state p { color:var(--muted); font-size:.7rem; margin:7px 0 0; }.workspace-empty-state a { border-bottom:1px solid var(--ink); font-family:var(--mono); font-size:.59rem; margin-left:auto; padding-bottom:4px; white-space:nowrap; }.workspace-empty-state a span { color:var(--orange); margin-left:8px; }
 @media (max-width:900px) { .workspace-shell { grid-template-columns:190px 1fr; }.workspace-category-grid, .workspace-items-grid { grid-template-columns:repeat(2,1fr); }.ai-card-body { gap:35px; } }
 @media (max-width:650px) { .workspace-shell { display:block; }.workspace-sidebar { display:none; }.workspace-topbar { padding:17px 6vw; }.mobile-menu { display:block; }.workspace-breadcrumb { margin-left:8px; margin-right:auto; }.workspace-content { padding:48px 6vw 75px; }.workspace-welcome { display:block; }.workspace-status { margin-top:25px; }.ai-diagnose-card { margin-left:-6vw; margin-right:-6vw; padding:21px 6vw 25px; width:auto; }.ai-card-body { display:block; padding-top:37px; }.ai-card-body p { margin-bottom:27px; }.workspace-section-heading { align-items:start; flex-direction:column; gap:17px; }.workspace-category, .workspace-item-card { min-height:185px; padding:15px; }.workspace-items-grid { grid-template-columns:1fr; }.workspace-empty-state { align-items:start; flex-wrap:wrap; }.workspace-empty-state a { margin-left:37px; } }
+
+/* Shared desktop rail and mobile navigation drawer. */
+.workspace-shell { transition:grid-template-columns .24s ease; }
+.workspace-sidebar { position:relative; min-width:0; transition:padding .24s ease; }
+.workspace-nav { margin:0; }
+.workspace-nav a { min-height:42px; }
+.workspace-nav a > span:not(.sidebar-link-label) { flex:0 0 18px; text-align:center; }
+.workspace-nav a .sidebar-link-label { color:inherit; font-size:inherit; width:auto; white-space:nowrap; }
+.sidebar-bottom a, .sidebar-bottom button { align-items:center; display:flex; gap:10px; min-height:28px; }
+.sidebar-bottom .sidebar-link-label { color:inherit; margin:0; order:-1; }
+.sidebar-toggle { display:inline-flex; align-items:center; justify-content:center; flex:0 0 36px; width:36px; height:36px; border:1px solid var(--line); border-radius:5px; }
+.sidebar-toggle:hover { background:var(--cream); }
+.sidebar-toggle:focus-visible, .sidebar-close:focus-visible { outline:2px solid var(--orange); outline-offset:3px; }
+.workspace-topbar { gap:12px; }
+.workspace-breadcrumb { margin-right:auto; }
+.sidebar-close { display:none; }
+.sidebar-backdrop { display:none; }
+@media (min-width:651px) {
+  .workspace-shell.sidebar-collapsed { grid-template-columns:80px minmax(0,1fr); }
+  .sidebar-collapsed .workspace-sidebar { padding:28px 10px 24px; }
+  .sidebar-collapsed .workspace-logo { font-size:1rem; margin:8px 0 60px; text-align:center; }
+  .sidebar-collapsed .sidebar-label, .sidebar-collapsed .workspace-sidebar-note, .sidebar-collapsed .sidebar-link-label { display:none; }
+  .sidebar-collapsed .workspace-nav a { justify-content:center; padding:12px; }
+  .sidebar-collapsed .sidebar-bottom a, .sidebar-collapsed .sidebar-bottom button { justify-content:center; min-height:36px; }
+  .sidebar-collapsed .sidebar-bottom a span, .sidebar-collapsed .sidebar-bottom button span { margin:0; font-size:1rem; }
+}
+@media (max-width:650px) {
+  .workspace-shell .workspace-sidebar { display:flex; position:fixed; z-index:50; inset:0 auto 0 0; width:min(280px,85vw); height:100dvh; overflow-y:auto; padding:28px 22px 24px; visibility:hidden; transform:translateX(-100%); transition:transform .24s ease, visibility .24s; }
+  .workspace-shell.sidebar-open .workspace-sidebar { visibility:visible; transform:translateX(0); }
+  .sidebar-close { display:flex; align-items:center; justify-content:center; position:absolute; right:14px; top:20px; width:36px; height:36px; background:transparent; border:1px solid rgba(255,255,255,.25); color:var(--lime); font-size:1.5rem; border-radius:5px; }
+  .sidebar-backdrop:not([hidden]) { display:block; position:fixed; z-index:40; inset:0; background:rgba(6,24,40,.5); cursor:pointer; }
+  .sidebar-scroll-locked { overflow:hidden; }
+  .workspace-topbar { gap:8px; }
+  .workspace-breadcrumb { margin-left:0; }
+}
+@media (prefers-reduced-motion:reduce) { .workspace-shell, .workspace-sidebar, .workspace-shell .workspace-sidebar { transition:none; } }
