@@ -22,7 +22,7 @@ async function initialize() {
     await new Promise((resolve, reject) => {
       const script = document.createElement('script');
       const timeout = window.setTimeout(() => reject(new Error('Sign-in took too long to load. Please refresh and try again.')), 10000);
-      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
       script.onload = () => { window.clearTimeout(timeout); resolve(); };
       script.onerror = () => { window.clearTimeout(timeout); reject(new Error('Unable to load sign-in. Check your connection and try again.')); };
       document.head.append(script);
