@@ -1,4 +1,10 @@
 .workspace-page { background:var(--paper); min-height:100vh; }
+.workspace-saved-repairs { display:grid; gap:12px; }
+.workspace-saved-repair { display:block; background:#fff; border:1px solid var(--line); padding:22px; }
+.workspace-saved-repair strong { font-size:1.1rem; }
+.workspace-saved-repair p { color:var(--muted); line-height:1.6; margin:8px 0; }
+.workspace-saved-repair small, .workspace-item-history { color:var(--orange); font-size:.875rem; }
+.workspace-item-history { display:inline-block; margin-top:18px; text-decoration:underline; }
 .workspace-shell { display:grid; grid-template-columns:230px 1fr; min-height:100vh; }
 .workspace-sidebar { background:var(--ink); color:#fff; display:flex; flex-direction:column; padding:28px 22px 24px; }
 .workspace-logo { color:#fff; font-size:1.35rem; margin:0 0 65px 3px; }

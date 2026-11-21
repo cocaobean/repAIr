@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Find the object, identify the issue, and get a guided repair solution." />
     <title>Diagnosis — repAIr.</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,18 +12,27 @@
     <link rel="stylesheet" href="diagnosis.css" />
   </head>
   <body class="diagnosis-page">
-    <header class="site-header diagnosis-header"><a class="logo" href="index.html">rep<span>AI</span>r.</a><a class="exit-link" href="index.html">Save & exit <span>×</span></a></header>
+    <header class="site-header diagnosis-header">
+      <a class="logo" href="index.html" aria-label="repAIr front page">rep<span>AI</span>r.</a>
+      <a class="exit-link" id="save-exit" href="workspace.html">Save &amp; exit</a>
+    </header>
     <main class="diagnosis-shell">
-      <p class="diagnosis-page-label"><span class="live-dot"></span> Guided repair diagnosis</p>
-      <section class="diagnosis-content" aria-live="polite">
-        <div class="mobile-progress"><span id="mobile-progress-bar"></span></div>
-        <div class="content-topline"><span id="progress-label">STEP 01 / 04</span><span id="progress-percent">25% complete</span></div>
-        <div class="question-intro"><p class="question-kicker" id="question-kicker">Start here</p><h2 id="question-title">What are we repairing?</h2><p id="question-copy">The exact model matters. Parts and repair steps can change between versions.</p></div>
-        <div class="diagnosis-context" id="diagnosis-context" hidden></div>
-        <div class="answer-grid page-answer-grid" id="answer-grid"></div>
-        <div class="question-actions"><button class="back-link" id="back-button" type="button" hidden>← Back</button><button class="continue-button" id="continue-button" type="button" disabled>Choose an answer <span>↗</span></button></div>
-        <p class="question-help">Not sure? That’s okay — choose <strong>Not sure</strong> and we’ll help you narrow it down.</p>
-      </section>
+      <div class="flow-heading">
+        <p class="eyebrow">YOUR REPAIR, ONE STEP AT A TIME</p>
+        <h1>Let’s find <em>the fix.</em></h1>
+        <p>Start with what you know. We’ll work out the rest together.</p>
+      </div>
+      <ol class="flow-progress" aria-label="Diagnosis progress">
+        <li data-stage="find"><span>1</span> Find the object</li>
+        <li data-stage="issue"><span>2</span> Find the issue</li>
+        <li data-stage="solution"><span>3</span> Your solution</li>
+      </ol>
+      <div class="flow-surface">
+        <div class="flow-topline"><button id="flow-back" class="text-button" type="button" hidden>Back</button><span id="draft-status" role="status">Your progress stays on this device.</span><button id="start-over" class="text-button" type="button">Start a new diagnosis</button></div>
+        <p id="flow-message" class="flow-message" role="status" aria-live="polite"></p>
+        <section id="flow-view" aria-busy="true" aria-label="Repair diagnosis"><p>Opening your repair workspace…</p></section>
+        <noscript>This diagnosis needs JavaScript to save your progress and connect to AI.</noscript>
+      </div>
     </main>
     <script type="module" src="diagnosis.js"></script>
   </body>

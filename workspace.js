@@ -1,5 +1,5 @@
 import { requireUser, getProfile, signOut } from './auth.js';
-await requireUser();
+const workspaceUser = await requireUser();
 
 const diagnoseForm = document.querySelector('#workspace-diagnose-form');
 const issueInput = document.querySelector('#workspace-issue');
@@ -29,6 +29,41 @@ function syncWorkspaceNavigation() {
 window.addEventListener('hashchange', syncWorkspaceNavigation);
 syncWorkspaceNavigation();
 syncWorkspaceProfile();
+
+function syncSavedRepairs() {
+  let records;
+  try { records = JSON.parse(localStorage.getItem('repairHistory:'+workspaceUser.id) || '[]'); } catch { return; }
+  if (!Array.isArray(records) || !records.length) return;
+  records = records.filter(record => record && typeof record.id==='string' && typeof record.name==='string');
+  if (!records.length) return;
+  const list = document.createElement('div'); list.className = 'workspace-saved-repairs';
+  for (const record of records) {
+    const link = document.createElement('a'); link.className = 'workspace-saved-repair'; link.href = 'diagnosis.html?repair='+encodeURIComponent(record.id);
+    const name = document.createElement('strong'); name.textContent = record.name;
+    const cause = document.createElement('p'); cause.textContent = record.cause || 'Open your saved repair plan.';
+    const status = document.createElement('small'); status.textContent = record.status || 'Saved';
+    link.append(name,cause,status); list.append(link);
+  }
+  document.querySelector('.workspace-empty-state')?.replaceWith(list);
+  const itemGrid = document.querySelector('.workspace-items-grid');
+  if (itemGrid) {
+    itemGrid.replaceChildren();
+    const items = new Map();
+    for (const record of records) {
+      const key = record.name+'|'+(record.model||'');
+      if (!items.has(key)) items.set(key,{record,count:0});
+      items.get(key).count++;
+    }
+    for (const {record,count} of items.values()) {
+      const card = document.createElement('article'); card.className='workspace-item-card';
+      const name = document.createElement('strong'); name.textContent=record.name;
+      const model = document.createElement('p'); model.textContent=record.model || 'Model not specified';
+      const link = document.createElement('a'); link.className='workspace-item-history';link.href='diagnosis.html?repair='+encodeURIComponent(record.id);link.textContent=count+' saved repair'+(count===1?'':'s');
+      card.append(name,model,link); itemGrid.append(card);
+    }
+  }
+}
+syncSavedRepairs();
 
 diagnoseForm?.addEventListener('submit', event => {
   event.preventDefault();

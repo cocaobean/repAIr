@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const diagnose = require('./api/diagnose.js');
 
 const root = __dirname;
 const storePath = path.join(root, 'shared-items.json');
@@ -25,7 +26,7 @@ function sendJson(res, status, payload) {
 function serveStatic(req, res, requestUrl) {
   const requested = requestUrl.pathname === '/' ? 'index.html' : decodeURIComponent(requestUrl.pathname).replace(/^\/+/, '');
   const filePath = path.resolve(root, requested);
-  if (!filePath.startsWith(root)) return sendJson(res, 403, { error:'Forbidden' });
+  if (!filePath.startsWith(root + path.sep) || requested.split(/[\\/]/).some(part => part.startsWith('.')) || /^(api|lib|tests)[\\/]/.test(requested)) return sendJson(res, 403, { error:'Forbidden' });
   fs.readFile(filePath, (error, data) => {
     if (error) { res.writeHead(404, { 'Content-Type':'text/plain; charset=utf-8' }); res.end('Not found'); return; }
     res.writeHead(200, { 'Content-Type':contentTypes[path.extname(filePath)] || 'application/octet-stream' });
@@ -35,6 +36,7 @@ function serveStatic(req, res, requestUrl) {
 
 const server = http.createServer((req, res) => {
   const requestUrl = new URL(req.url, 'http://127.0.0.1');
+  if (requestUrl.pathname === '/api/diagnose') return diagnose(req,res);
   if (requestUrl.pathname === '/api/items' && req.method === 'GET') return sendJson(res, 200, sharedItems);
   if (requestUrl.pathname === '/api/items' && req.method === 'POST') {
     let body = '';

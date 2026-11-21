@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/diagnose.js": { "maxDuration": 60 }
+  },
   "redirects": [
     { "source": "/main.html", "destination": "/", "permanent": true },
     { "source": "/main", "destination": "/", "permanent": true }

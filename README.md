@@ -21,3 +21,13 @@ The login page includes Sign in, Sign up, resend confirmation, and email passwor
 Workspace HTML is a static shell, not private server content. Any future API containing personal repairs or items must verify Supabase access tokens server-side or use database row-level security; browser routing alone does not protect data.
 
 Run `node --experimental-vm-modules --test tests/auth.test.mjs` for authentication checks.
+
+## AI diagnosis
+
+The full-page flow is Find the object → Find the issue → Your solution. Users can search the shared catalog, upload or take up to four photos with captions, or explain an unidentified problem. AI identification requires the user to confirm or correct the object before diagnosis. Diagnosis follows one question/check at a time; a solution includes uncertainty, tools, parts, rough estimates, verification, and safety stops. Drafts and photos stay in a per-user IndexedDB store in this browser. Saved plans appear in My repairs and My items on this device.
+
+Set `OPENAI_API_KEY` in Vercel → repair → Settings → Environment Variables, selecting Production (and Preview if needed), then deploy again. The optional `OPENAI_MODEL` defaults to `gpt-4.1-mini-2025-04-14`, which supports images and structured responses. Never add the secret to `auth-config.js`, HTML, client JavaScript, or chat. For local development copy `.env.example` to `.env.local`, add the key privately, and run `node --env-file=.env.local server.js` with Node 20.6 or newer.
+
+`POST /api/diagnose` validates a Supabase bearer session server-side before contacting OpenAI. The request is limited to four resized images, a bounded history, and 3.5 MB. It has a per-process six-requests/minute/user guard, a timeout and output-token cap; the guard is best-effort on serverless instances, not a shared/global quota. Set a provider usage budget before public launch; add a persistent per-user quota for higher traffic. Requests use `store:false`; photos/notes are sent to OpenAI only when the user requests AI analysis. A missing key returns a real setup error, never a simulated diagnosis.
+
+Run `node --test tests/repair-ai.test.cjs` for API validation, authorization, image and AI-response checks.

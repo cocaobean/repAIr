@@ -1,1 +1,5 @@
 shared-items.json
+.env
+.env.*
+!.env.example
+.vercel/
