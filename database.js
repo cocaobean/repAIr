@@ -1,7 +1,7 @@
 import { requireUser, getClient } from './auth.js';
-import { readCatalogEntries } from './shared-catalog.js';
-import { wireCatalogContribution } from './catalog-contribution.js';
-await requireUser();
+import { readCatalogEntries, readCatalogSubmissions } from './shared-catalog.js?v=moderation';
+import { wireCatalogContribution } from './catalog-contribution.js?v=moderation';
+const databaseUser = await requireUser();
 
 import { repairCatalog as database } from './repair-catalog.js';
 
@@ -56,12 +56,23 @@ function renderDatabase() {
 }
 async function bootDatabase() {
   renderDatabase();
+  if (!databaseUser) return;
+  const submissions = document.querySelector('#catalog-submissions');
+  async function refreshSubmissions() {
+    const records = await readCatalogSubmissions(await getClient(), databaseUser.id);
+    submissions.replaceChildren();
+    for (const record of records) {
+      const row = document.createElement('li');
+      const label = [record.category,record.item,record.model].filter(Boolean).join(' · ');
+      const state = {pending:'Pending review',approved:'Approved',rejected:'Rejected'};
+      row.textContent = `${label} (${state[record.review_status]})`;
+      submissions.append(row);
+    }
+    submissions.closest('section').hidden = records.length === 0;
+  }
   const contribution = wireCatalogContribution(specifyForm, specifyStatus, {
     categories:() => Object.keys(database),
-    onSave:async record => {
-      mergeSharedItems([record]);
-      renderDatabase();
-    }
+    onSave:() => refreshSubmissions().catch(() => {})
   });
   try {
     await refreshCatalog();
@@ -70,5 +81,6 @@ async function bootDatabase() {
     if (!specifyStatus.textContent) specifyStatus.textContent = 'Shared entries could not load. You can still browse the built-in catalog.';
   }
   contribution.updateCategories();
+  refreshSubmissions().catch(() => {});
 }
 bootDatabase();

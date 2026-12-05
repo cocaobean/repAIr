@@ -1,5 +1,5 @@
 import { requireUser, getClient } from './auth.js';
-import { readCatalogEntries } from './shared-catalog.js';
+import { readCatalogEntries } from './shared-catalog.js?v=moderation';
 import { repairCatalog } from './repair-catalog.js';
 import { readDraft, writeDraft } from './repair-draft.js';
 

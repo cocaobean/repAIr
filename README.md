@@ -31,3 +31,18 @@ Set `OPENAI_API_KEY` in Vercel → repair → Settings → Environment Variables
 `POST /api/diagnose` validates a Supabase bearer session server-side before contacting OpenAI. The request is limited to four resized images, a bounded history, and 3.5 MB. It has a per-process six-requests/minute/user guard, a timeout and output-token cap; the guard is best-effort on serverless instances, not a shared/global quota. Set a provider usage budget before public launch; add a persistent per-user quota for higher traffic. Requests use `store:false`; photos/notes are sent to OpenAI only when the user requests AI analysis. A missing key returns a real setup error, never a simulated diagnosis.
 
 Run `node --test tests/repair-ai.test.cjs` for API validation, authorization, image and AI-response checks.
+## Catalog moderator access
+
+Only a Supabase project administrator can assign catalog moderators. In the
+repAIr project, find the account's user ID in Authentication → Users, then run
+the following in the SQL editor with that verified ID:
+
+```sql
+insert into public.repair_catalog_moderators (user_id)
+values ('REPLACE_WITH_VERIFIED_USER_UUID')
+on conflict do nothing;
+```
+
+The account will see **Moderation** in its workspace sidebar after refreshing.
+Moderators can submit entries through the regular catalog form, and a different
+moderator must review their submissions.

@@ -1,5 +1,5 @@
 import { getClient } from './auth.js';
-import { submitCatalogEntry } from './shared-catalog.js';
+import { submitCatalogEntry } from './shared-catalog.js?v=moderation';
 
 const fields = {category:'Category', item:'Item type', model:'Model', note:'Note'};
 
@@ -127,13 +127,10 @@ export function wireCatalogContribution(form, status, {categories, onSave}) {
       await onSave(record);
       form.reset();
       updateCategories();
-      const link = document.createElement('a');
-      link.href = `database.html?search=${encodeURIComponent(record.item)}`;
-      link.textContent = 'View matching items';
-      status.replaceChildren('Added to the shared database. ', link);
+      status.textContent = 'Submitted for moderation. It will appear in the shared catalog after approval.';
     } catch (error) {
       status.textContent = error.code === '23505'
-        ? 'This category, item type, and model are already in the shared database.'
+        ? 'This category, item type, and model are already published or waiting for review.'
         : 'Your entry could not be saved. Check your connection or sign in again and retry.';
     } finally {
       setBusy(false);

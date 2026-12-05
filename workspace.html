@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="workspace.css?v=borderless-menu" />
+    <link rel="stylesheet" href="workspace.css?v=inventory" />
   </head>
   <body class="workspace-page">
     <div class="workspace-shell">
@@ -21,6 +21,7 @@
           <a href="#my-repairs"><span>◷</span> My repairs</a>
           <a href="#my-items"><span>▣</span> My items</a>
           <a href="#categories"><span>⌘</span> Item database</a>
+          <a href="moderation.html" id="catalog-moderation-link" hidden><span aria-hidden="true">✓</span> Moderation</a>
         </nav>
         <div class="sidebar-label sidebar-label-lower">YOUR SPACE</div>
         <div class="workspace-sidebar-note"><span class="sidebar-note-mark">+</span><p>Save a diagnosis to keep your repair path handy.</p></div>
@@ -43,13 +44,39 @@
 
           <section class="workspace-section" id="categories"><div class="workspace-section-heading"><div><p class="eyebrow dark-eyebrow">Item database</p><h2>Find any item.</h2><p class="workspace-section-description">Browse by category to find the thing, model, or repair path you need.</p></div><a href="database.html">Open database <span>↗</span></a></div><div class="workspace-category-grid"><a class="workspace-category workspace-category-featured" href="database.html?category=Electronics"><span>01</span><strong>Electronics</strong><small>Phones, laptops, cameras & consoles</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Home"><span>02</span><strong>Home</strong><small>Appliances, plumbing, furniture & lighting</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Vehicles"><span>03</span><strong>Vehicles</strong><small>Cars, bikes, scooters & motorcycles</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Clothing%20%26%20gear"><span>04</span><strong>Clothing & gear</strong><small>Shoes, bags, jackets & outdoor kit</small><b>↗</b></a></div></section>
 
-          <section class="workspace-section" id="my-items"><div class="workspace-section-heading"><div><p class="eyebrow dark-eyebrow">Your things</p><h2>My items.</h2></div><a href="#my-items">Add an item <span>＋</span></a></div><div class="workspace-items-grid"><article class="workspace-item-card"><div class="workspace-item-topline"><span class="workspace-item-icon">▣</span><span class="workspace-item-count">0 repairs</span></div><strong>Start adding your things.</strong><p>Keep models, serial details, and repair history together.</p><button type="button" class="workspace-add-item">＋ Add your first item</button></article><article class="workspace-item-card workspace-item-card-dashed"><span class="workspace-item-plus">＋</span><strong>Track a device, appliance, or vehicle.</strong><p>Build your personal repair library as you go.</p></article></div></section>
+          <section class="workspace-section" id="my-items">
+            <div class="workspace-section-heading">
+              <div><p class="eyebrow dark-eyebrow">Your things</p><h2>My items.</h2></div>
+              <button class="inventory-button" type="button" id="inventory-add">Add an item</button>
+            </div>
+            <form class="inventory-form" id="inventory-editor" hidden>
+              <h3 id="inventory-editor-title">Add an item</h3>
+              <label for="inventory-picker">Choose an item from the catalog or your repairs</label>
+              <select id="inventory-picker"><option value="">Enter details manually</option></select>
+              <div class="inventory-fields">
+                <label>Personal name <input name="name" placeholder="e.g. Joey’s work desk" maxlength="120" required /></label>
+                <label>Item type <input name="item" placeholder="e.g. Writing desk" maxlength="160" required /></label>
+                <label>Category <input name="category" maxlength="100" /></label>
+                <label>Model <input name="model" maxlength="160" /></label>
+              </div>
+              <div class="inventory-actions">
+                <button class="inventory-button" type="submit">Save item</button>
+                <button class="inventory-button secondary" type="button" id="inventory-cancel">Cancel</button>
+                <button class="inventory-button secondary" type="button" id="inventory-delete" hidden>Delete item</button>
+              </div>
+            </form>
+            <label class="inventory-search">Search your items
+              <input id="inventory-search" type="search" placeholder="Name, item type, category, or model" />
+            </label>
+            <p id="inventory-status" role="status">Loading your items…</p>
+            <div class="workspace-items-grid" id="inventory-list"></div>
+          </section>
 
           <section class="workspace-section workspace-recent-section" id="my-repairs"><div class="workspace-section-heading"><div><p class="eyebrow dark-eyebrow">Your activity</p><h2>My repairs.</h2></div><a href="#ai-diagnose-title">New diagnosis <span>↗</span></a></div><div class="workspace-empty-state"><span>◷</span><div><strong>Your saved repair paths will show up here.</strong><p>Start an AI diagnosis to create your first repair history entry.</p></div><a href="#ai-diagnose-title">Start now <span>↗</span></a></div></section>
         </div>
       </main>
     </div>
     <script src="sidebar.js"></script>
-    <script type="module" src="workspace.js"></script>
+    <script type="module" src="workspace.js?v=inventory"></script>
   </body>
 </html>

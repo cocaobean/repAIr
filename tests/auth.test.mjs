@@ -57,6 +57,7 @@ test('destination permits only internal workspace pages and preserves the item q
   const {auth} = await loadAuth({configured:false});
   assert.equal(auth.safeDestination('database.html?category=Home#items'), 'database.html?category=Home#items');
   assert.equal(auth.safeDestination('profile.html'), 'profile.html');
+  assert.equal(auth.safeDestination('moderation.html'), 'moderation.html');
   for (const url of ['https://evil.example', '//evil.example', 'javascript:alert(1)', 'https://[', 'login.html']) assert.equal(auth.safeDestination(url), 'workspace.html');
 });
 test('profiles are scoped to the signed-in account and use confirmed email', async () => {

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Catalog moderation — repAIr.</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="workspace.css?v=inventory" />
+  </head>
+  <body class="workspace-page">
+    <main class="workspace-content moderation-content">
+      <a href="workspace.html">Back to workspace</a>
+      <h1 class="moderation-title">Catalog moderation</h1>
+      <p id="moderation-status" role="status">Checking access…</p>
+      <div id="moderation-tools" hidden>
+        <div class="inventory-actions">
+          <button class="inventory-button secondary" id="moderation-refresh" type="button">Refresh queue</button>
+          <a class="inventory-button" href="database.html#specify-title">Submit an item</a>
+        </div>
+        <div id="moderation-queue"></div>
+      </div>
+    </main>
+    <script type="module" src="moderation.js"></script>
+  </body>
+</html>

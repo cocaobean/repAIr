@@ -23,7 +23,7 @@
           <section class="database-specify" aria-labelledby="specify-title">
             <div class="database-specify-copy">
               <h2 id="specify-title">Add to the item database</h2>
-              <p>Choose or create a category, enter the general item type, and add the model if you know it. Your submitted entry is visible to other members.</p>
+              <p>Choose or create a category, enter the item type, and add the model if you know it. A moderator reviews submissions before they appear in the shared catalog.</p>
             </div>
             <form id="specify-form" class="database-specify-form">
               <label for="specify-category">Category</label>
@@ -42,13 +42,17 @@
                 <button type="button" id="specify-apply">Apply suggestion</button>
                 <button type="button" id="specify-dismiss">Keep my version</button>
               </div>
-              <button type="submit">Add to shared database</button>
+              <button type="submit">Submit for review</button>
               <p class="database-specify-status" id="specify-status" role="status"></p>
             </form>
+          </section>
+          <section class="database-results" aria-labelledby="catalog-submissions-title" hidden>
+            <h2 id="catalog-submissions-title">Recent submissions</h2>
+            <ul id="catalog-submissions"></ul>
           </section>
         </div>
       </main>
     </div>
-    <script type="module" src="database.js?v=catalog-review"></script>
+    <script type="module" src="database.js?v=moderation"></script>
   </body>
 </html>

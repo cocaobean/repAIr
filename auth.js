@@ -51,7 +51,7 @@ export async function getClient() {
 export function safeDestination(value) {
   let url;
   try { url = new URL(value || 'workspace.html', window.location.href); } catch { return 'workspace.html'; }
-  if (url.origin !== window.location.origin || !['/workspace.html', '/profile.html', '/database.html', '/diagnosis.html'].includes(url.pathname)) return 'workspace.html';
+  if (url.origin !== window.location.origin || !['/workspace.html', '/profile.html', '/database.html', '/diagnosis.html', '/moderation.html'].includes(url.pathname)) return 'workspace.html';
   return url.pathname.slice(1) + url.search + url.hash;
 }
 export async function requireUser() {

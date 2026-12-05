@@ -1,4 +1,6 @@
-import { requireUser, getProfile, signOut } from './auth.js';
+import { requireUser, getProfile, signOut, getClient } from './auth.js';
+import { setupInventory } from './personal-items.js';
+import { isCatalogModerator } from './shared-catalog.js?v=moderation';
 const workspaceUser = await requireUser();
 
 const diagnoseForm = document.querySelector('#workspace-diagnose-form');
@@ -45,25 +47,15 @@ function syncSavedRepairs() {
     link.append(name,cause,status); list.append(link);
   }
   document.querySelector('.workspace-empty-state')?.replaceWith(list);
-  const itemGrid = document.querySelector('.workspace-items-grid');
-  if (itemGrid) {
-    itemGrid.replaceChildren();
-    const items = new Map();
-    for (const record of records) {
-      const key = record.name+'|'+(record.model||'');
-      if (!items.has(key)) items.set(key,{record,count:0});
-      items.get(key).count++;
-    }
-    for (const {record,count} of items.values()) {
-      const card = document.createElement('article'); card.className='workspace-item-card';
-      const name = document.createElement('strong'); name.textContent=record.name;
-      const model = document.createElement('p'); model.textContent=record.model || 'Model not specified';
-      const link = document.createElement('a'); link.className='workspace-item-history';link.href='diagnosis.html?repair='+encodeURIComponent(record.id);link.textContent=count+' saved repair'+(count===1?'':'s');
-      card.append(name,model,link); itemGrid.append(card);
-    }
-  }
+  return records;
 }
-syncSavedRepairs();
+const savedRepairs = syncSavedRepairs() || [];
+if (workspaceUser) {
+  setupInventory(getClient(), savedRepairs);
+  getClient().then(client => isCatalogModerator(client, workspaceUser.id)).then(allowed => {
+    document.querySelector('#catalog-moderation-link').hidden = !allowed;
+  }).catch(() => {});
+}
 
 diagnoseForm?.addEventListener('submit', event => {
   event.preventDefault();
