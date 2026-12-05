@@ -70,3 +70,32 @@ h1 em, h2 em { color:var(--lime); font-family:Georgia,serif; font-weight:400; le
 .cta-section { background:var(--lime); padding:130px 8vw; text-align:center; }.cta-section h2 { margin-bottom:42px; }.cta-section .primary-button { background:var(--ink); }.site-footer { align-items:center; background:var(--ink); color:#fff; display:flex; justify-content:space-between; padding:27px 5.5vw; }.site-footer p, .footer-code { color:rgba(255,255,255,.4); font-family:var(--mono); font-size:.58rem; margin:0; }.site-footer .logo { font-size:1.1rem; }
 @media (max-width:760px) { .site-header { padding:20px 6vw; }.site-header nav { display:none; }.header-button { font-size:.63rem; padding:9px 11px; }.hero { min-height:720px; padding:160px 6vw 80px; }.hero-orbit { opacity:.65; }.orbit-one { height:500px; width:500px; }.orbit-two { height:720px; width:720px; }.search-box { align-items:stretch; flex-wrap:wrap; }.search-icon { display:none; }.search-box input { padding:13px 12px; width:100%; }.search-box button { flex:1; }.hero-note { margin-top:30px; }.diagnosis-panel { padding:23px; }.answer-grid { grid-template-columns:1fr; }.browse-section, .featured-section, .how-section, .cta-section { padding:85px 6vw; }.section-heading { align-items:start; flex-direction:column; gap:25px; }.category-grid { grid-template-columns:repeat(2,1fr); }.category-card { min-height:235px; padding:17px; }.category-icon { margin:28px 0 20px; }.more-categories { align-items:start; flex-direction:column; gap:20px; }.issue-row { gap:9px; grid-template-columns:30px 1fr 20px; }.issue-meta { display:none; }.how-section { display:block; }.how-intro { margin-bottom:58px; }.step { gap:13px; grid-template-columns:34px 1fr; }.step p { grid-column:2; }.site-footer { align-items:start; flex-direction:column; gap:13px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .scroll-reveal { opacity:1; } .hero::after, .browse-section::after, .featured-section::after, .how-section::after, .cta-section::after { height:0; } }
+
+/* Editorial cleanup: readable copy and a quieter blueprint surface. */
+.hero-orbit { display:none; }
+.header-button span, .primary-button span, .more-categories button span, .underlined-link span { display:none; }
+.hero-note { align-items:initial; color:rgba(255,255,255,.58); display:block; font-family:var(--display); font-size:.84rem; line-height:1.6; max-width:620px; }
+.hero-workspace-link { display:inline-block; margin-left:10px; }
+.section-heading h2 { line-height:.9; max-width:620px; }
+.section-heading > p { font-size:.9rem; }
+.category-card { padding:28px 22px; }
+.category-card h3 { margin-top:80px; }
+.category-card p { font-size:.82rem; line-height:1.55; max-width:190px; }
+.category-number, .category-icon, .card-arrow, .row-arrow, .issue-index { display:none; }
+.more-categories > span { font-family:var(--display); font-size:.82rem; }
+.more-categories button { font-size:.8rem; }
+.underlined-link { font-size:.7rem; }
+.issue-row { grid-template-columns:1fr 190px; }
+.step { grid-template-columns:1fr 1fr; }
+.step > span { display:none; }
+.step p { font-size:.82rem; line-height:1.6; max-width:250px; }
+.cta-section h2 { line-height:.9; }
+@media (max-width:760px) {
+  .hero-note { display:block; }
+  .hero-workspace-link { margin:12px 0 0; }
+  .category-card h3 { margin-top:55px; }
+  .issue-row { grid-template-columns:1fr; }
+  .issue-meta { display:none; }
+  .step { grid-template-columns:1fr; }
+  .step p { grid-column:auto; }
+}

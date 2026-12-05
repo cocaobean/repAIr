@@ -22,9 +22,6 @@ authLinks.forEach(link => {
   link.replaceChildren();
   if (!loggedIn) {
     link.append('Log in');
-    const arrow = document.createElement('span');
-    arrow.textContent = '↗';
-    link.append(arrow);
     return;
   }
   const profile = loadPublicProfile();
@@ -39,10 +36,7 @@ authLinks.forEach(link => {
   const name = document.createElement('span');
   name.className = 'auth-profile-name';
   name.textContent = profile.displayName || 'Your workspace';
-  const arrow = document.createElement('span');
-  arrow.className = 'auth-profile-arrow';
-  arrow.textContent = '↗';
-  link.append(avatar, name, arrow);
+  link.append(avatar, name);
 });
 
 workspaceLinks.forEach(link => {
