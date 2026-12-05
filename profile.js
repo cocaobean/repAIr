@@ -101,9 +101,17 @@ document.querySelector('#reset-profile')?.addEventListener('click', () => {
   profile = loadProfile(); renderProfile(); showMessage('Local preferences and photo reset.');
 });
 
-document.querySelector('#logout-button')?.addEventListener('click', async () => {
-  try { await signOut(); } catch (error) { showMessage(error.message); }
-});
+const signOutButtons = Array.from(document.querySelectorAll('[data-profile-sign-out]'));
+signOutButtons.forEach(button => button.addEventListener('click', async () => {
+  signOutButtons.forEach(control => { control.disabled = true; });
+  try {
+    await signOut();
+  } catch (error) {
+    showMessage(error.message);
+    signOutButtons.forEach(control => { control.disabled = false; });
+    button.focus();
+  }
+}));
 document.querySelector('#profile-close-button')?.addEventListener('click', closeProfile);
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeProfile(); });
 renderProfile();

@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="workspace.css" />
-    <link rel="stylesheet" href="profile.css" />
+    <link rel="stylesheet" href="profile.css?v=signout" />
   </head>
   <body class="workspace-page profile-page">
     <div class="workspace-shell">
@@ -28,7 +28,7 @@
         <div class="sidebar-bottom">
           <a class="profile-sidebar-link" href="profile.html">Profile <span>↗</span></a>
           <a href="index.html">Front page <span>↗</span></a>
-          <button id="logout-button" type="button">Log out <span>×</span></button>
+          <button type="button" data-profile-sign-out>Sign out <span>×</span></button>
         </div>
       </aside>
 
@@ -37,7 +37,8 @@
           <button class="mobile-menu" type="button" aria-label="Toggle workspace navigation">☰</button>
           <div class="workspace-breadcrumb"><span>Workspace</span><b>/</b><strong>Profile</strong></div>
           <div class="workspace-topbar-actions">
-            <button id="profile-close-button" class="profile-close-button" type="button" aria-label="Close profile and return to workspace">Close <span>×</span></button>
+            <button id="profile-close-button" class="profile-close-button" type="button" aria-label="Close profile and return to workspace">Close <span aria-hidden="true">×</span></button>
+            <button type="button" class="profile-sign-out-button" data-profile-sign-out>Sign out</button>
             <a class="workspace-user" href="profile.html" aria-label="Open your profile"><span class="workspace-avatar" data-profile-avatar>Y</span><span class="workspace-user-name" data-profile-name>Your workspace</span></a>
           </div>
         </header>
@@ -137,6 +138,6 @@
       </main>
     </div>
     <script src="sidebar.js"></script>
-    <script type="module" src="profile.js"></script>
+    <script type="module" src="profile.js?v=signout"></script>
   </body>
 </html>
