@@ -1,4 +1,4 @@
-import { repairCatalog } from './repair-catalog.js';
+import { builtInTypes, findItemMatches } from './catalog-matching.js';
 import { readCatalogEntries } from './shared-catalog.js?v=moderation';
 
 const table = 'repair_personal_items';
@@ -6,12 +6,18 @@ const columns = 'id,name,item,category,model';
 const fields = ['name','item','category','model'];
 const normalize = value => String(value || '').trim().toLowerCase();
 
-export async function setupInventory(clientPromise, repairs) {
+export async function setupInventory(clientPromise, repairs, userId) {
   const form = document.querySelector('#inventory-editor');
   const status = document.querySelector('#inventory-status');
   const list = document.querySelector('#inventory-list');
   const search = document.querySelector('#inventory-search');
-  const picker = document.querySelector('#inventory-picker');
+  const lookup = document.querySelector('#inventory-lookup');
+  const description = document.querySelector('#inventory-description');
+  const lookupStatus = document.querySelector('#inventory-lookup-status');
+  const matchesPanel = document.querySelector('#inventory-matches');
+  const find = document.querySelector('#inventory-find');
+  const details = document.querySelector('#inventory-details');
+  const save = document.querySelector('#inventory-save');
   const add = document.querySelector('#inventory-add');
   const remove = document.querySelector('#inventory-delete');
   const title = document.querySelector('#inventory-editor-title');
@@ -20,35 +26,26 @@ export async function setupInventory(clientPromise, repairs) {
   let items = [];
   let editing = null;
   let busy = false;
-  const choices = [];
-  const seen = new Set();
+  let catalog;
 
-  function addChoices(label, records) {
-    const group = document.createElement('optgroup');
-    group.label = label;
-    for (const record of records) {
-      if (!record.item) continue;
-      const key = JSON.stringify([record.category,record.item,record.model].map(normalize));
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const option = document.createElement('option');
-      option.value = String(choices.length);
-      option.textContent = [record.item,record.model,record.category].filter(Boolean).join(' · ');
-      group.append(option);
-      choices.push(record);
-    }
-    if (group.children.length) picker.append(group);
+  function showDetails(visible) {
+    details.hidden = save.hidden = !visible;
+    field('name').required = field('item').required = visible;
   }
 
   function openEditor(record = null) {
     if (busy) return;
     editing = record;
     form.reset();
+    lookup.hidden = Boolean(record);
+    lookupStatus.textContent = '';
+    matchesPanel.replaceChildren();
+    showDetails(Boolean(record));
     title.textContent = record ? 'Edit item' : 'Add an item';
     remove.hidden = !record;
     for (const name of fields) field(name).value = record?.[name] || '';
     form.hidden = false;
-    (record ? field('name') : picker).focus();
+    (record ? field('name') : description).focus();
   }
 
   function closeEditor() {
@@ -116,25 +113,66 @@ export async function setupInventory(clientPromise, repairs) {
   }
   if (!client) return;
 
-  addChoices('Saved repairs', repairs.map(repair => ({
-    item:repair.name, category:repair.category, model:repair.model
-  })));
-  addChoices('Built-in catalog', Object.entries(repairCatalog).flatMap(([category, data]) =>
-    Object.values(data.items).map(record => ({category,item:record.name,model:''}))));
-  readCatalogEntries(client).then(records => addChoices('Shared catalog', records)).catch(() => {});
+  catalog = readCatalogEntries(client).then(records => [...records,...builtInTypes]).catch(() => builtInTypes);
 
   add.addEventListener('click', () => openEditor());
   search.addEventListener('input', render);
-  picker.addEventListener('change', () => {
-    if (picker.value === '') return;
-    const choice = choices[Number(picker.value)];
-    for (const name of ['item','category','model']) field(name).value = choice[name] || '';
-    field('name').focus();
+  description.addEventListener('input', () => {
+    matchesPanel.replaceChildren();
+    lookupStatus.textContent = '';
+    showDetails(false);
+  });
+  find.addEventListener('click', async () => {
+    const phrase = description.value.trim();
+    if (!phrase || busy) {
+      description.focus();
+      return;
+    }
+    matchesPanel.replaceChildren();
+    lookupStatus.textContent = 'Checking the catalog…';
+    const matches = findItemMatches(phrase,await catalog);
+    if (form.hidden || editing || description.value.trim() !== phrase) return;
+    const useMatch = match => {
+      for (const name of ['item','category','model']) field(name).value = match[name] || '';
+      if (!field('name').value) field('name').value = phrase;
+      showDetails(true);
+      field('name').focus();
+    };
+    lookupStatus.textContent = matches.length === 1 ? 'Catalog match found. Check the details and save your item.'
+      : matches.length ? 'Choose a match, or identify the item with AI.'
+      : 'No catalog match. Identify the item to continue.';
+    if (matches.length === 1) useMatch(matches[0]);
+    for (const match of matches.length > 1 ? matches : []) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'inventory-button secondary';
+      button.textContent = [match.item,match.model,match.category].filter(Boolean).join(' · ');
+      button.addEventListener('click', () => useMatch(match));
+      matchesPanel.append(button);
+    }
+    const identify = document.createElement('button');
+    identify.type = 'button';
+    identify.className = 'inventory-button secondary';
+    identify.textContent = 'Identify this item';
+    identify.addEventListener('click', () => {
+      try {
+        const id = crypto.randomUUID();
+        sessionStorage.setItem('repair-item-lookup:'+userId+':'+id,phrase);
+        location.href = 'diagnosis.html?catalog=1&inventory='+encodeURIComponent(id);
+      } catch {
+        lookupStatus.textContent = 'This browser could not start the item lookup. Check whether session storage is enabled.';
+      }
+    });
+    matchesPanel.append(identify);
   });
   document.querySelector('#inventory-cancel').addEventListener('click', closeEditor);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy) return;
+    if (details.hidden) {
+      find.click();
+      return;
+    }
     const draft = Object.fromEntries(fields.map(name => [name,field(name).value.trim()]));
     if (!draft.name || !draft.item) {
       status.textContent = 'Enter a personal name and an item type.';

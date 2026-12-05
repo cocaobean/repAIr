@@ -1,5 +1,5 @@
 import { requireUser, getProfile, signOut, getClient } from './auth.js';
-import { setupInventory } from './personal-items.js';
+import { setupInventory } from './personal-items.js?v=find-item';
 import { isCatalogModerator } from './shared-catalog.js?v=moderation';
 const workspaceUser = await requireUser();
 
@@ -51,7 +51,7 @@ function syncSavedRepairs() {
 }
 const savedRepairs = syncSavedRepairs() || [];
 if (workspaceUser) {
-  setupInventory(getClient(), savedRepairs);
+  setupInventory(getClient(), savedRepairs, workspaceUser.id);
   getClient().then(client => isCatalogModerator(client, workspaceUser.id)).then(allowed => {
     document.querySelector('#catalog-moderation-link').hidden = !allowed;
   }).catch(() => {});

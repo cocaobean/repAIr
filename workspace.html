@@ -42,7 +42,7 @@
             <div class="ai-card-body"><div><h2 id="ai-diagnose-title">Describe what’s<br />going on.</h2><p>No model number? No problem. Give us the symptom and we’ll help you identify the item, narrow down the issue, and choose a next step.</p></div><form id="workspace-diagnose-form" class="workspace-diagnose-form"><label class="sr-only" for="workspace-issue">Describe your issue</label><textarea id="workspace-issue" name="issue" rows="3" placeholder="e.g. My laptop gets hot and shuts down"></textarea><button type="submit">Start AI diagnosis <span>↗</span></button></form></div>
           </section>
 
-          <section class="workspace-section" id="categories"><div class="workspace-section-heading"><div><p class="eyebrow dark-eyebrow">Item database</p><h2>Find any item.</h2><p class="workspace-section-description">Browse by category to find the thing, model, or repair path you need.</p></div><a href="database.html">Open database <span>↗</span></a></div><div class="workspace-category-grid"><a class="workspace-category workspace-category-featured" href="database.html?category=Electronics"><span>01</span><strong>Electronics</strong><small>Phones, laptops, cameras & consoles</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Home"><span>02</span><strong>Home</strong><small>Appliances, plumbing, furniture & lighting</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Vehicles"><span>03</span><strong>Vehicles</strong><small>Cars, bikes, scooters & motorcycles</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Clothing%20%26%20gear"><span>04</span><strong>Clothing & gear</strong><small>Shoes, bags, jackets & outdoor kit</small><b>↗</b></a></div></section>
+          <section class="workspace-section" id="categories"><div class="workspace-section-heading"><div><p class="eyebrow dark-eyebrow">Item database</p><h2>Find any item.</h2><p class="workspace-section-description">Browse by category to find the thing, model, or repair path you need.</p></div><a href="database.html">Open database <span>↗</span></a></div><div class="workspace-category-grid"><a class="workspace-category" href="database.html?category=Electronics"><span>01</span><strong>Electronics</strong><small>Phones, laptops, cameras & consoles</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Home"><span>02</span><strong>Home</strong><small>Appliances, plumbing, furniture & lighting</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Vehicles"><span>03</span><strong>Vehicles</strong><small>Cars, bikes, scooters & motorcycles</small><b>↗</b></a><a class="workspace-category" href="database.html?category=Clothing%20%26%20gear"><span>04</span><strong>Clothing & gear</strong><small>Shoes, bags, jackets & outdoor kit</small><b>↗</b></a></div></section>
 
           <section class="workspace-section" id="my-items">
             <div class="workspace-section-heading">
@@ -51,16 +51,20 @@
             </div>
             <form class="inventory-form" id="inventory-editor" hidden>
               <h3 id="inventory-editor-title">Add an item</h3>
-              <label for="inventory-picker">Choose an item from the catalog or your repairs</label>
-              <select id="inventory-picker"><option value="">Enter details manually</option></select>
-              <div class="inventory-fields">
+              <div id="inventory-lookup">
+                <label>What are you adding? <input id="inventory-description" maxlength="160" placeholder="e.g. Wi-Fi router or desk lamp" /></label>
+                <button class="inventory-button" type="button" id="inventory-find">Find item</button>
+                <p id="inventory-lookup-status" role="status"></p>
+                <div id="inventory-matches" class="inventory-actions"></div>
+              </div>
+              <div class="inventory-fields" id="inventory-details" hidden>
                 <label>Personal name <input name="name" placeholder="e.g. Joey’s work desk" maxlength="120" required /></label>
                 <label>Item type <input name="item" placeholder="e.g. Writing desk" maxlength="160" required /></label>
                 <label>Category <input name="category" maxlength="100" /></label>
                 <label>Model <input name="model" maxlength="160" /></label>
               </div>
               <div class="inventory-actions">
-                <button class="inventory-button" type="submit">Save item</button>
+                <button class="inventory-button" type="submit" id="inventory-save" hidden>Save item</button>
                 <button class="inventory-button secondary" type="button" id="inventory-cancel">Cancel</button>
                 <button class="inventory-button secondary" type="button" id="inventory-delete" hidden>Delete item</button>
               </div>
@@ -77,6 +81,6 @@
       </main>
     </div>
     <script src="sidebar.js"></script>
-    <script type="module" src="workspace.js?v=inventory"></script>
+    <script type="module" src="workspace.js?v=find-item"></script>
   </body>
 </html>

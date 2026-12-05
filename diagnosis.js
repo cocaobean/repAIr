@@ -1,5 +1,6 @@
 import { requireUser, getClient } from './auth.js';
-import { readCatalogEntries } from './shared-catalog.js?v=moderation';
+import { readCatalogEntries, submitCatalogEntry } from './shared-catalog.js?v=moderation';
+import { builtInTypes, isListedItem } from './catalog-matching.js';
 import { repairCatalog } from './repair-catalog.js';
 import { readDraft, writeDraft } from './repair-draft.js';
 
@@ -8,6 +9,16 @@ const view = document.querySelector('#flow-view');
 const message = document.querySelector('#flow-message');
 const saveStatus = document.querySelector('#draft-status');
 const params = new URLSearchParams(location.search);
+const catalogLookup = params.get('catalog') === '1';
+const inventoryLookup = catalogLookup ? params.get('inventory') : null;
+const catalogDraftKey = user.id + ':catalog:' + (inventoryLookup || params.get('findItem') || '');
+const lookupExit = inventoryLookup ? 'workspace.html#my-items' : 'database.html';
+if (catalogLookup) {
+  document.querySelector('.flow-heading h1').textContent = 'Identify an item';
+  document.querySelector('.flow-heading .eyebrow').textContent = 'ITEM DATABASE';
+  document.querySelector('.flow-heading > p:last-child').textContent = 'Confirm the item type, category, and model if you know it.';
+  document.querySelector('.flow-progress').hidden = true;
+}
 const freshDraft = () => ({version:1,stage:'find',method:'',object:{name:'',category:'',model:''},confirmed:false,evidence:'',notes:'',symptom:'',area:'',hazard:false,photos:[],history:[],identificationHistory:[],result:null,questionAction:'',customAnswer:'',recheck:''});
 let draft = freshDraft();
 let busy = false;
@@ -23,7 +34,7 @@ function notice(text, error = false) { message.textContent = text; message.class
 function persist() {
   clearTimeout(saveTimer);
   const snapshot = structuredClone(draft);
-  saveQueue = saveQueue.catch(()=>{}).then(() => writeDraft(user.id,snapshot)).then(() => {saveStatus.textContent = 'Draft saved on this device.';}).catch(() => {saveStatus.textContent = 'This browser cannot save the draft. Keep this page open.';});
+  saveQueue = saveQueue.catch(()=>{}).then(() => writeDraft(catalogLookup ? catalogDraftKey : user.id,snapshot)).then(() => {saveStatus.textContent = 'Draft saved on this device.';}).catch(() => {saveStatus.textContent = 'This browser cannot save the draft. Keep this page open.';});
   return saveQueue;
 }
 function queueSave() { saveStatus.textContent = 'Saving your draft…'; clearTimeout(saveTimer); saveTimer = setTimeout(persist,300); }
@@ -53,13 +64,69 @@ function renderSearch() {
 function catalogCards(entries) { return entries.length ? entries.slice(0,40).map(item=>`<button type="button" class="catalog-card" data-action="catalog-item" data-category="${h(item.category)}" data-name="${h(item.name)}"><small>${h(item.category)}</small><strong>${h(item.name)}</strong><small>${h(item.description)}</small></button>`).join('') : '<p class="flow-copy">No match yet. Try a broader term or specify the item yourself below.</p>'; }
 function renderIdentify() {
   const photo = draft.method === 'photo';
+  if (catalogLookup) {
+    return intro('FIND THE ITEM','What are you adding?','Describe the item or add a photo of it. A photo of the model label can help.') +
+      `<form class="flow-form" id="identify-form"><label for="identify-notes">Item description</label><textarea id="identify-notes" data-field="notes" maxlength="4000" placeholder="For example: Google Fiber Wi-Fi router">${h(draft.notes)}</textarea>${photoSection('find')}<div class="flow-actions"><button class="flow-primary" type="submit">Identify with AI</button><button class="text-button" type="button" data-action="catalog-manual">Confirm details manually</button></div></form>${privacy()}`;
+  }
   return intro('FIND THE OBJECT',photo?'Show us what needs fixing.':'What have you noticed?',photo?'One photo can be enough. Add more views or a label photo if that helps.':'Describe the problem, where you notice it, and what seems affected. Photos can help too.') +
     `<form class="flow-form" id="identify-form"><label for="identify-notes">${photo?'Anything we should know? (optional)':'Explain the issue'}</label><textarea id="identify-notes" data-field="notes" maxlength="4000" placeholder="For example: there is water under the kitchen counter, but I don’t know where it comes from.">${h(draft.notes)}</textarea>${photoSection('find')}<button class="flow-primary" type="submit">Help identify the object</button></form>${privacy()}`;
 }
 function renderConfirm() {
+  if (catalogLookup) {
+    return intro('CONFIRM THE ITEM','Is this the right item?',inventoryLookup
+      ? 'Check the details before saving to My Items. If the item or model is new, the shared catalog entry goes to a moderator.'
+      : 'Check the details before submitting. New entries appear in the shared catalog after moderator approval.') +
+      (draft.evidence ? `<div class="object-summary"><p>${h(draft.evidence)}</p></div>` : '') +
+      `<form id="confirm-form" class="flow-form">${inventoryLookup ? `<label for="catalog-personal-name">Personal name (private)</label><input id="catalog-personal-name" data-field="personalName" value="${h(draft.personalName || '')}" maxlength="120" placeholder="For example: Joey’s work desk" />` : ''}<label for="object-name">Item type</label><input id="object-name" data-field="object.name" value="${h(draft.object.name)}" maxlength="160" required /><label for="object-category">Category</label><input id="object-category" data-field="object.category" value="${h(draft.object.category)}" maxlength="100" required /><label for="object-model">Model (optional)</label><input id="object-model" data-field="object.model" value="${h(draft.object.model)}" maxlength="160" /><div class="flow-actions"><button class="flow-primary" type="submit">Confirm and ${inventoryLookup ? 'add item' : 'submit'}</button><button class="text-button" type="button" data-action="catalog-back-identify">Back to identification</button></div></form>`;
+  }
   return intro('CONFIRM THE OBJECT','Is this the right object?','Check the general item name. Correct anything that looks wrong before we diagnose it.') +
     (draft.evidence?`<div class="object-summary"><p>${h(draft.evidence)}</p></div>`:'') +
     `<form id="confirm-form" class="flow-form"><label for="object-name">Object or item type</label><input id="object-name" data-field="object.name" value="${h(draft.object.name)}" maxlength="160" placeholder="For example: desk lamp" required /><label for="object-category">Category (optional)</label><input id="object-category" data-field="object.category" value="${h(draft.object.category)}" maxlength="100" placeholder="For example: Home" /><label for="object-model">Model (optional)</label><input id="object-model" data-field="object.model" value="${h(draft.object.model)}" maxlength="160" placeholder="Add only if you know it" /><div class="flow-actions"><button class="flow-primary" type="submit">Yes, diagnose this object</button><button class="text-button" type="button" data-action="change-object">Find a different object</button></div></form>`;
+}
+async function saveCatalogLookup() {
+  const item = draft.object.name.trim();
+  const category = draft.object.category.trim();
+  const model = draft.object.model.trim();
+  if (!item || !category) return notice('Enter an item type and category.',true);
+  busy = true;
+  notice('Saving the confirmed item…');
+  render();
+  try {
+    const client = await getClient();
+    const entry = {category,item,model};
+    const published = await readCatalogEntries(client);
+    const listed = isListedItem(entry,[...builtInTypes,...published]);
+    let alreadySubmitted = false;
+    if (!listed) {
+      try { await submitCatalogEntry(client,entry); }
+      catch (error) {
+        if (error.code !== '23505') throw error;
+        alreadySubmitted = true;
+      }
+    }
+    if (inventoryLookup) {
+      const name = draft.personalName?.trim() || item.slice(0,120);
+      const {error} = await client.from('repair_personal_items').insert({...entry,name});
+      if (error) throw error;
+    }
+    draft.catalogOutcome = listed ? 'This item is already in the shared catalog.'
+      : alreadySubmitted ? 'A matching entry has already been submitted.'
+      : 'This entry is pending moderator approval.';
+    draft.stage = 'catalog-done';
+    await persist();
+    notice('');
+  } catch {
+    notice('Could not finish adding the item. Your details are still here. Please retry.',true);
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+function renderCatalogDone() {
+  const repairUrl = 'diagnosis.html?' + new URLSearchParams({item:draft.object.name,category:draft.object.category,model:draft.object.model});
+  return intro('ITEM CONFIRMED',inventoryLookup ? 'Added to My Items' : 'Catalog entry checked',draft.catalogOutcome) +
+    `<div class="flow-actions"><a class="flow-primary" href="${lookupExit}">${inventoryLookup ? 'Back to My Items' : 'Back to the database'}</a><a class="flow-secondary" href="${h(repairUrl)}">Diagnose this item</a></div>`;
 }
 function renderIssue() {
   return intro('FIND THE ISSUE','What’s happening to it?','Tell us the symptoms. If you know the affected part, add it; otherwise leave it blank.') + objectSummary() +
@@ -92,8 +159,9 @@ function render() {
     if (element.dataset.stage === group) element.setAttribute('aria-current','step'); else element.removeAttribute('aria-current');
     element.classList.toggle('stage-done',stages.indexOf(element.dataset.stage)<stages.indexOf(group));
   });
-  document.querySelector('#flow-back').hidden = draft.stage === 'find' || draft.stage === 'done';
-  const renderers = {find:renderFind,search:renderSearch,identify:renderIdentify,confirm:renderConfirm,issue:renderIssue,question:renderQuestion,solution:renderSolution,
+  document.querySelector('#flow-back').hidden = ['find','done','catalog-done'].includes(draft.stage) || (catalogLookup && draft.stage === 'identify');
+  document.querySelector('#start-over').hidden = catalogLookup;
+  const renderers = {find:renderFind,search:renderSearch,identify:renderIdentify,confirm:renderConfirm,issue:renderIssue,question:renderQuestion,solution:renderSolution,'catalog-done':renderCatalogDone,
     recheck:()=>intro('FIND THE ISSUE','What happened after the repair?','Describe what changed or stayed the same. We’ll use your previous checks instead of starting again.')+`<form id="recheck-form" class="flow-form"><label for="recheck">What did you observe?</label><textarea id="recheck" data-field="recheck" maxlength="1200" required>${h(draft.recheck)}</textarea><button type="submit" class="flow-primary">Reassess the issue</button></form>`,
     done:()=>intro('REPAIR SAVED','Back to working.','Your repair and item details are saved in this browser.')+'<div class="flow-actions"><a class="flow-primary" href="workspace.html#my-repairs">View my repairs</a><button class="flow-secondary" type="button" data-action="start-new">Repair something else</button></div>'
   };
@@ -101,7 +169,7 @@ function render() {
   view.innerHTML = renderers[draft.stage]();
   view.setAttribute('aria-busy',String(busy));
   view.querySelectorAll('button,input,textarea').forEach(control=>{control.disabled = busy;});
-  if (busy) view.insertAdjacentHTML('afterbegin','<p class="flow-message" role="status">AI is reviewing your observations. This can take a moment…</p>');
+  if (busy && !message.textContent) view.insertAdjacentHTML('afterbegin','<p class="flow-message" role="status">Working on your request…</p>');
 }
 async function go(stage) { notice(''); draft.stage = stage; render(); await persist(); document.querySelector('#flow-title')?.focus({preventScroll:true}); }
 async function askAI(action) {
@@ -199,7 +267,10 @@ view.addEventListener('submit',async event => {
     if (!draft.symptom && draft.method === 'unknown') draft.symptom=draft.notes;
     await askAI('identify');
   }
-  if (event.target.id === 'confirm-form') { draft.object.name=draft.object.name.trim(); if(!draft.object.name) return; draft.confirmed=true; draft.result=null; draft.history=[]; await go('issue'); }
+  if (event.target.id === 'confirm-form') {
+    if (catalogLookup) return saveCatalogLookup();
+    draft.object.name=draft.object.name.trim(); if(!draft.object.name) return; draft.confirmed=true; draft.result=null; draft.history=[]; await go('issue');
+  }
   if (event.target.id === 'issue-form') { if(!draft.symptom.trim()&&!draft.photos.length&&!draft.hazard) return notice('Describe the symptom or add a photo.',true); await askAI('diagnose'); }
   if (event.target.id === 'answer-form') await answer(draft.customAnswer);
   if (event.target.id === 'recheck-form') {
@@ -214,11 +285,19 @@ view.addEventListener('click',async event => {
   if (!button || busy) return;
   try {
     const action = button.dataset.action;
+    if (action==='catalog-manual') { draft.evidence=''; await go('confirm'); }
+    if (action==='catalog-back-identify') await go('identify');
     if (action==='method') {draft.method=button.dataset.method;catalogItem=null;await go(draft.method==='search'?'search':'identify');}
     if (action==='category') {catalogCategory=button.dataset.category;render();}
     if (action==='catalog-item') {catalogItem=catalogEntries().find(item=>item.category===button.dataset.category&&item.name===button.dataset.name);render();}
     if (action==='catalog-back') {catalogItem=null;render();}
-    if (action==='select-type'||action==='select-general') {draft.object={name:action==='select-type'?catalogItem.models[Number(button.dataset.index)]:catalogItem.name,category:catalogItem.category,model:''};draft.evidence='Selected from the item database.';await go('confirm');}
+    if (action==='select-type'||action==='select-general') {
+      const selection = action==='select-type' ? catalogItem.models[Number(button.dataset.index)] : '';
+      draft.object = {name:catalogItem.shared ? catalogItem.name : selection || catalogItem.name,
+        category:catalogItem.category, model:catalogItem.shared ? selection : ''};
+      draft.evidence='Selected from the item database.';
+      await go('confirm');
+    }
     if (action==='manual-object') {draft.object={name:catalogQuery.trim(),category:catalogCategory,model:''};draft.evidence='You can specify the item even if it is not listed yet.';await go('confirm');}
     if (action==='change-object') {draft.confirmed=false;draft.result=null;draft.history=[];await go('find');}
     if (action==='upload') document.querySelector('#photo-upload').click();
@@ -237,12 +316,23 @@ document.querySelector('#flow-back').addEventListener('click',async () => {
   const previous={search:'find',identify:'find',confirm:draft.method==='search'?'search':'identify',issue:'confirm',question:draft.questionAction==='identify'?'identify':'issue',solution:draft.confirmed?'issue':'identify',recheck:'solution'};
   await go(previous[draft.stage] || 'find');
 });
-document.querySelector('#save-exit').addEventListener('click',async event => {event.preventDefault();await persist();location.href='workspace.html';});
+document.querySelector('#save-exit').addEventListener('click',async event => {event.preventDefault();await persist();location.href=catalogLookup ? lookupExit : 'workspace.html';});
 try {
   const archived = params.get('repair');
-  const saved = await readDraft(archived?user.id+':repair:'+archived:user.id);
+  const saved = await readDraft(catalogLookup ? catalogDraftKey : archived?user.id+':repair:'+archived:user.id);
   if(saved?.version===1) draft={...freshDraft(),...saved};
 } catch { saveStatus.textContent='Draft saving is unavailable in this browser.'; }
+if (catalogLookup && !draft.method) {
+  let description = params.get('findItem') || '';
+  if (inventoryLookup) {
+    try { description = sessionStorage.getItem('repair-item-lookup:'+user.id+':'+inventoryLookup) || ''; }
+    catch { description = ''; }
+  }
+  draft.notes = description.slice(0,4000);
+  draft.personalName = inventoryLookup ? description.slice(0,120) : '';
+  draft.method = 'catalog';
+  draft.stage = 'identify';
+}
 const selection=params.get('item');
 if (selection && draft.sourceSelection !== location.search) {
   draft.object={name:selection,category:params.get('category')||'',model:params.get('model')||''};
@@ -259,6 +349,6 @@ try {
   const records = await readCatalogEntries(await getClient());
   sharedItems = records.map(record => ({
     name:record.item, category:record.category, description:record.note || 'Shared database item',
-    models:record.model ? [record.model] : []
+    models:record.model ? [record.model] : [], shared:true
   }));
 } catch { /* The built-in catalog is still available. */ }

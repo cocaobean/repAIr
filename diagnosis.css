@@ -79,3 +79,4 @@
 .answer-history p { border-left:2px solid var(--line); padding:10px 15px; line-height:1.6; font-size:.95rem; margin:14px 0; }
 @media(max-width:700px) { .diagnosis-shell { padding-top:28px; }.flow-heading { padding-bottom:20px; }.flow-heading h1 { font-size:3rem; }.flow-progress { gap:8px; padding:0 5vw; }.flow-progress li { display:block; font-size:.8rem; line-height:1.5; }.flow-progress li > span { margin-bottom:8px; }.method-grid,.catalog-grid { grid-template-columns:1fr; }.method-card { min-height:0; }.plan-grid { grid-template-columns:1fr; }.flow-surface { padding:22px 5vw 50px; }.flow-topline { gap:10px; }.flow-topline #draft-status { order:3; flex-basis:100%; }.flow-heading .eyebrow { font-size:.8rem; }.photo-grid { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } }
+.flow-progress[hidden] { display:none; }
