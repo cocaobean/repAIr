@@ -1,5 +1,5 @@
 import { requireUser, getClient } from './auth.js';
-import { isCatalogModerator, readCatalogQueue, reviewCatalogEntry } from './shared-catalog.js?v=moderation';
+import { isCatalogModerator, readCatalogQueue, reviewCatalogEntry } from './shared-catalog.js?v=own-review';
 
 const status = document.querySelector('#moderation-status');
 const tools = document.querySelector('#moderation-tools');
@@ -21,10 +21,10 @@ async function boot() {
     list.replaceChildren();
     status.textContent = 'Loading pending submissions…';
     try {
-      const records = await readCatalogQueue(client,user.id);
+      const records = await readCatalogQueue(client);
       status.textContent = [feedback, records.length
         ? `Showing ${records.length} pending submissions.`
-        : 'No other submissions to review. Your own entries need another moderator.'
+        : 'No pending submissions.'
       ].filter(Boolean).join(' ');
       for (const record of records) {
         const card = document.createElement('article');
@@ -32,7 +32,8 @@ async function boot() {
         const heading = document.createElement('h2');
         heading.textContent = record.item;
         const details = document.createElement('p');
-        details.textContent = [record.category,record.model || 'Model unknown'].join(' · ');
+        details.textContent = [record.category,record.model || 'Model unknown',
+          record.submitted_by === user.id ? 'Your submission' : ''].filter(Boolean).join(' · ');
         const note = document.createElement('p');
         note.textContent = record.note;
         const actions = document.createElement('div');

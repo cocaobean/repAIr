@@ -44,5 +44,5 @@ on conflict do nothing;
 ```
 
 The account will see **Moderation** in its workspace sidebar after refreshing.
-Moderators can submit entries through the regular catalog form, and a different
-moderator must review their submissions.
+Moderators can submit entries through the catalog form and approve their own
+submissions from the moderation queue.

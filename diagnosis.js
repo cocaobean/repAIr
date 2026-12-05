@@ -11,7 +11,8 @@ const saveStatus = document.querySelector('#draft-status');
 const params = new URLSearchParams(location.search);
 const catalogLookup = params.get('catalog') === '1';
 const inventoryLookup = catalogLookup ? params.get('inventory') : null;
-const catalogDraftKey = user.id + ':catalog:' + (inventoryLookup || params.get('findItem') || '');
+const suppliedModel = catalogLookup ? (params.get('modelLookup') || '').trim().slice(0,160) : '';
+const catalogDraftKey = user.id + ':catalog:' + (inventoryLookup || (suppliedModel ? 'model:'+suppliedModel : params.get('findItem') || ''));
 const lookupExit = inventoryLookup ? 'workspace.html#my-items' : 'database.html';
 if (catalogLookup) {
   document.querySelector('.flow-heading h1').textContent = 'Identify an item';
@@ -185,7 +186,7 @@ async function askAI(action) {
     if (!response.ok) throw new Error(body.error || 'AI could not complete this request.');
     draft.result = body.result;
     if (body.result.status === 'identified') {
-      draft.object = {name:body.result.object.name,category:body.result.object.category,model:body.result.object.model};
+      draft.object = {name:body.result.object.name,category:body.result.object.category,model:suppliedModel || body.result.object.model};
       draft.evidence = `${body.result.object.evidence} Confidence: ${body.result.object.confidence}.`;
       draft.confirmed = false; draft.stage = 'confirm';
     } else if (body.result.status === 'question') {
@@ -323,12 +324,13 @@ try {
   if(saved?.version===1) draft={...freshDraft(),...saved};
 } catch { saveStatus.textContent='Draft saving is unavailable in this browser.'; }
 if (catalogLookup && !draft.method) {
-  let description = params.get('findItem') || '';
+  let description = suppliedModel ? 'Model: '+suppliedModel : params.get('findItem') || '';
   if (inventoryLookup) {
     try { description = sessionStorage.getItem('repair-item-lookup:'+user.id+':'+inventoryLookup) || ''; }
     catch { description = ''; }
   }
   draft.notes = description.slice(0,4000);
+  draft.object.model = suppliedModel;
   draft.personalName = inventoryLookup ? description.slice(0,120) : '';
   draft.method = 'catalog';
   draft.stage = 'identify';

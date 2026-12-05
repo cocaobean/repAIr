@@ -23,26 +23,13 @@
           <section class="database-specify" aria-labelledby="specify-title">
             <div class="database-specify-copy">
               <h2 id="specify-title">Add to the item database</h2>
-              <p>Choose or create a category, enter the item type, and add the model if you know it. A moderator reviews submissions before they appear in the shared catalog.</p>
+              <p>Enter the model printed on the item. New entries appear in the catalog after moderator approval.</p>
+              <a class="underlined-link" href="diagnosis.html?catalog=1">Don’t know the model? Identify the item</a>
             </div>
             <form id="specify-form" class="database-specify-form">
-              <label for="specify-category">Category</label>
-              <input id="specify-category" name="category" list="catalog-categories" maxlength="100" placeholder="Choose or type a category" required />
-              <datalist id="catalog-categories"></datalist>
-              <label for="specify-item">Item type</label>
-              <input id="specify-item" name="item" maxlength="160" placeholder="e.g. Desk lamp" required />
-              <label for="specify-model">Model <span>optional</span></label>
-              <input id="specify-model" name="model" maxlength="160" placeholder="e.g. Blueair 211+" />
-              <label for="specify-note">Catalog note <span>optional</span></label>
-              <textarea id="specify-note" name="note" rows="2" maxlength="500" placeholder="A short description without personal details"></textarea>
-              <button type="button" id="specify-refine">Review with AI</button>
-              <div id="specify-review" class="catalog-review" hidden>
-                <strong>Suggested changes</strong>
-                <dl id="specify-suggestion"></dl>
-                <button type="button" id="specify-apply">Apply suggestion</button>
-                <button type="button" id="specify-dismiss">Keep my version</button>
-              </div>
-              <button type="submit">Submit for review</button>
+              <label for="specify-model">Item model</label>
+              <input id="specify-model" name="model" maxlength="160" placeholder="e.g. Blueair 211+" required />
+              <button type="submit">Submit</button>
               <p class="database-specify-status" id="specify-status" role="status"></p>
             </form>
           </section>
@@ -53,6 +40,6 @@
         </div>
       </main>
     </div>
-    <script type="module" src="database.js?v=find-item"></script>
+    <script type="module" src="database.js?v=model-only"></script>
   </body>
 </html>

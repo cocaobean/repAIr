@@ -33,9 +33,9 @@ export async function readCatalogSubmissions(client, userId) {
   return data;
 }
 
-export async function readCatalogQueue(client, userId) {
+export async function readCatalogQueue(client) {
   const {data,error} = await client.from(table).select(fields+',submitted_by,created_at')
-    .eq('review_status','pending').or(`submitted_by.is.null,submitted_by.neq.${userId}`)
+    .eq('review_status','pending')
     .order('created_at').order('id').limit(50);
   if (error) throw error;
   return data;

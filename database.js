@@ -1,6 +1,5 @@
 import { requireUser, getClient } from './auth.js';
-import { readCatalogEntries, readCatalogSubmissions } from './shared-catalog.js?v=moderation';
-import { wireCatalogContribution } from './catalog-contribution.js?v=moderation';
+import { readCatalogEntries, readCatalogSubmissions, submitCatalogEntry } from './shared-catalog.js?v=moderation';
 const databaseUser = await requireUser();
 
 import { repairCatalog as database } from './repair-catalog.js';
@@ -45,9 +44,6 @@ function renderModels(name,key) { const data=Object.hasOwn(database,name) ? data
 function renderSearch(query) { const normalized=query.toLowerCase(); const matches=[]; Object.entries(database).forEach(([name,data])=>Object.entries(data.items).forEach(([key,item])=>{if(`${name} ${item.name} ${item.description} ${item.models.join(' ')}`.toLowerCase().includes(normalized)) matches.push({name,key,item});})); title.textContent=query?`Results for “${query}”`:'Find any item.'; kicker.textContent='Item database / search'; copy.textContent='Choose an item to continue to its model list.'; back.classList.add('visible'); back.href='database.html'; results.innerHTML=matches.length?`<div class="database-results-heading"><div><p class="eyebrow dark-eyebrow">Search results</p><h2>${matches.length} item${matches.length===1?'':'s'} found.</h2></div></div><div class="database-card-grid">${matches.map((match,index)=>card(`database.html?category=${encodeURIComponent(match.name)}&item=${encodeURIComponent(match.key)}`,String(index+1).padStart(2,'0'),match.item.icon,match.item.name,`${match.name} · ${match.item.description}`)).join('')}</div>`:'<div class="database-empty"><strong>No exact match yet.</strong><p>Try a broader name, or identify this item and submit it for review.</p><a class="underlined-link" href="diagnosis.html?catalog=1&amp;findItem='+encodeURIComponent(query)+'">Find this item</a></div>'; }
 
 searchForm.addEventListener('submit',event=>{event.preventDefault();const query=searchInput.value.trim();window.location.href=query?`database.html?search=${encodeURIComponent(query)}`:'database.html';});
-const refreshCatalog = async () => {
-  mergeSharedItems(await readCatalogEntries(await getClient()));
-};
 function renderDatabase() {
   if (searchQuery) renderSearch(searchQuery);
   else if (categoryName && itemKey) renderModels(categoryName,itemKey);
@@ -70,17 +66,45 @@ async function bootDatabase() {
     }
     submissions.closest('section').hidden = records.length === 0;
   }
-  const contribution = wireCatalogContribution(specifyForm, specifyStatus, {
-    categories:() => Object.keys(database),
-    onSave:() => refreshSubmissions().catch(() => {})
+  let entries = [];
+  specifyForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const modelInput = specifyForm.elements.namedItem('model');
+    const model = modelInput.value.trim();
+    if (!model) { modelInput.focus(); return; }
+    const category = Object.hasOwn(database,categoryName) ? database[categoryName] : null;
+    const item = category && Object.hasOwn(category.items,itemKey) ? category.items[itemKey] : null;
+    const known = entries.find(entry => entry.model.toLowerCase() === model.toLowerCase()
+      && (!item || (entry.item.toLowerCase() === item.name.toLowerCase() && entry.category.toLowerCase() === categoryName.toLowerCase())));
+    if (known) {
+      location.href = 'database.html?search=' + encodeURIComponent(known.model);
+      return;
+    }
+    if (!item) {
+      location.href = 'diagnosis.html?' + new URLSearchParams({catalog:'1',modelLookup:model});
+      return;
+    }
+    const submit = specifyForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    specifyStatus.textContent = 'Submitting…';
+    try {
+      await submitCatalogEntry(await getClient(),{category:categoryName,item:item.name,model});
+      specifyForm.reset();
+      specifyStatus.textContent = 'Submitted for review.';
+      await refreshSubmissions().catch(() => {});
+    } catch (error) {
+      specifyStatus.textContent = error.code === '23505' ? 'This model is already listed or waiting for review.' : 'Could not submit this model. Please try again.';
+    } finally {
+      submit.disabled = false;
+    }
   });
   try {
-    await refreshCatalog();
+    entries = await readCatalogEntries(await getClient());
+    mergeSharedItems(entries);
     renderDatabase();
   } catch {
     if (!specifyStatus.textContent) specifyStatus.textContent = 'Shared entries could not load. You can still browse the built-in catalog.';
   }
-  contribution.updateCategories();
   refreshSubmissions().catch(() => {});
 }
 bootDatabase();
