@@ -21,6 +21,7 @@ function mergeSharedItems(saved) {
 }
 
 const params = new URLSearchParams(window.location.search);
+const pickingInventory = params.get('pick') === 'inventory';
 const categoryName = params.get('category');
 const itemKey = params.get('item');
 const searchQuery = params.get('search');
@@ -43,12 +44,47 @@ function renderItems(name) { const data=Object.hasOwn(database,name) ? database[
 function renderModels(name,key) { const data=Object.hasOwn(database,name) ? database[name] : null; const item=data && Object.hasOwn(data.items,key) ? data.items[key] : null; if(!data||!item) return renderItems(name); title.textContent=item.name; kicker.textContent=`Item database / ${name} / ${item.name}`; copy.textContent=`${item.description} Choose the general type first; add the exact model in Specify your item when you know it.`; back.classList.add('visible'); back.href=`database.html?category=${encodeURIComponent(name)}`; results.innerHTML=`<div class="database-results-heading"><div><p class="eyebrow dark-eyebrow">Item type or model</p><h2>What kind is it?</h2></div><p>Choose the general item term, or use your saved model if you added one.</p></div><div class="database-models">${item.models.map((model,index)=>{const general=!item.custom || model==='General item';return `<article class="database-model-card"><span>0${index+1} / ${general?'ITEM TYPE':'MODEL'}</span><strong>${escapeHtml(model)}</strong><small>Parts, symptoms, and repair steps matched to this ${general?'item type':'model'}.</small><a href="diagnosis.html?issue=${encodeURIComponent(`I need to repair my ${item.name}`)}&category=${encodeURIComponent(name)}&item=${encodeURIComponent(item.name)}&model=${encodeURIComponent(general ? "" : model)}">Diagnose this ${general?'item':'model'} <span>↗</span></a></article>`;}).join('')}</div>`; }
 function renderSearch(query) { const normalized=query.toLowerCase(); const matches=[]; Object.entries(database).forEach(([name,data])=>Object.entries(data.items).forEach(([key,item])=>{if(`${name} ${item.name} ${item.description} ${item.models.join(' ')}`.toLowerCase().includes(normalized)) matches.push({name,key,item});})); title.textContent=query?`Results for “${query}”`:'Find any item.'; kicker.textContent='Item database / search'; copy.textContent='Choose an item to continue to its model list.'; back.classList.add('visible'); back.href='database.html'; results.innerHTML=matches.length?`<div class="database-results-heading"><div><p class="eyebrow dark-eyebrow">Search results</p><h2>${matches.length} item${matches.length===1?'':'s'} found.</h2></div></div><div class="database-card-grid">${matches.map((match,index)=>card(`database.html?category=${encodeURIComponent(match.name)}&item=${encodeURIComponent(match.key)}`,String(index+1).padStart(2,'0'),match.item.icon,match.item.name,`${match.name} · ${match.item.description}`)).join('')}</div>`:'<div class="database-empty"><strong>No exact match yet.</strong><p>Try a broader name, or identify this item and submit it for review.</p><a class="underlined-link" href="diagnosis.html?catalog=1&amp;findItem='+encodeURIComponent(query)+'">Find this item</a></div>'; }
 
-searchForm.addEventListener('submit',event=>{event.preventDefault();const query=searchInput.value.trim();window.location.href=query?`database.html?search=${encodeURIComponent(query)}`:'database.html';});
+function keepInventoryPicker(href) {
+  if (!pickingInventory) return href;
+  const url = new URL(href,location.href);
+  url.searchParams.set('pick','inventory');
+  return url.pathname + url.search + url.hash;
+}
+
+function renderInventoryChoices() {
+  if (!pickingInventory) return;
+  document.querySelector('#inventory-picker-banner').hidden = false;
+  back.href = keepInventoryPicker(back.href);
+  for (const link of results.querySelectorAll('a[href^="database.html"]')) {
+    link.href = keepInventoryPicker(link.href);
+  }
+  for (const link of results.querySelectorAll('.database-model-card a')) {
+    const proposed = new URL(link.href).searchParams;
+    const label = link.closest('article').querySelector('strong').textContent;
+    const model = proposed.get('model') || '';
+    const general = label === 'General item';
+    const selection = new URLSearchParams({
+      fromCatalog:'1',
+      category:proposed.get('category') || '',
+      item:model || general ? proposed.get('item') : label,
+      model
+    });
+    link.href = 'workspace.html?' + selection + '#my-items';
+    link.textContent = 'Add to My Items';
+  }
+}
+
+searchForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  const query = searchInput.value.trim();
+  location.href = keepInventoryPicker(query ? `database.html?search=${encodeURIComponent(query)}` : 'database.html');
+});
 function renderDatabase() {
   if (searchQuery) renderSearch(searchQuery);
   else if (categoryName && itemKey) renderModels(categoryName,itemKey);
   else if (categoryName) renderItems(categoryName);
   else renderCategories();
+  renderInventoryChoices();
 }
 async function bootDatabase() {
   renderDatabase();

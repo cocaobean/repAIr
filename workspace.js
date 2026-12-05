@@ -1,5 +1,5 @@
 import { requireUser, getProfile, signOut, getClient } from './auth.js';
-import { setupInventory } from './personal-items.js?v=find-item';
+import { setupInventory } from './personal-items.js?v=catalog-picker';
 import { isCatalogModerator } from './shared-catalog.js?v=moderation';
 const workspaceUser = await requireUser();
 

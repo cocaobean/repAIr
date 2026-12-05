@@ -47,7 +47,10 @@
           <section class="workspace-section" id="my-items">
             <div class="workspace-section-heading">
               <div><p class="eyebrow dark-eyebrow">Your things</p><h2>My items.</h2></div>
-              <button class="inventory-button" type="button" id="inventory-add">Add an item</button>
+              <div class="inventory-actions">
+                <a class="inventory-button secondary" href="database.html?pick=inventory">Find in database</a>
+                <button class="inventory-button" type="button" id="inventory-add">Add an item</button>
+              </div>
             </div>
             <form class="inventory-form" id="inventory-editor" hidden>
               <h3 id="inventory-editor-title">Add an item</h3>
@@ -81,6 +84,6 @@
       </main>
     </div>
     <script src="sidebar.js"></script>
-    <script type="module" src="workspace.js?v=find-item"></script>
+    <script type="module" src="workspace.js?v=catalog-picker"></script>
   </body>
 </html>

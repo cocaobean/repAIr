@@ -18,6 +18,7 @@
         <header class="database-topbar"><div class="database-breadcrumb"><a href="workspace.html">Workspace</a><b>/</b><strong>Item database</strong></div><a class="database-profile" href="workspace.html"><span>C</span> Your workspace</a></header>
         <div class="database-content">
           <a class="database-back" id="database-back" href="database.html">← Back to database</a>
+          <p id="inventory-picker-banner" hidden>Choose an item or model to add to My Items. <a class="underlined-link" href="workspace.html#my-items">Back to My Items</a></p>
           <section class="database-heading"><p class="eyebrow dark-eyebrow" id="database-kicker">Item database / 01</p><h1 id="database-title">Find any item.</h1><p id="database-copy">Start with a category. We’ll take you from the general item, to the model, to the right repair path.</p><form class="database-search" id="database-search-form"><label class="sr-only" for="database-search-input">Search the item database</label><input id="database-search-input" name="search" placeholder="Search general items, models, or categories" autocomplete="off" /><button type="submit">Search database <span>↗</span></button></form></section>
           <section id="database-results" class="database-results" aria-live="polite"></section>
           <section class="database-specify" aria-labelledby="specify-title">
@@ -40,6 +41,6 @@
         </div>
       </main>
     </div>
-    <script type="module" src="database.js?v=model-only"></script>
+    <script type="module" src="database.js?v=inventory-picker"></script>
   </body>
 </html>

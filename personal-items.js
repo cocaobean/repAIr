@@ -215,4 +215,19 @@ export async function setupInventory(clientPromise, repairs, userId) {
       if (form.hidden) add.focus();
     }
   });
+
+  const selection = new URLSearchParams(location.search);
+  if (selection.get('fromCatalog') === '1') {
+    const item = (selection.get('item') || '').trim().slice(0,160);
+    if (!item) return;
+    openEditor();
+    lookup.hidden = true;
+    field('item').value = item;
+    field('category').value = (selection.get('category') || '').trim().slice(0,100);
+    field('model').value = (selection.get('model') || '').trim().slice(0,160);
+    field('name').value = item.slice(0,120);
+    showDetails(true);
+    field('name').select();
+    history.replaceState(null,'','workspace.html#my-items');
+  }
 }
