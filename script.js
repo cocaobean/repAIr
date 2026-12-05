@@ -52,8 +52,8 @@ window.addEventListener('repair:auth', syncPublicAccount);
 
 const revealSelectors = [
   '.hero > .eyebrow', '.hero > h1', '.hero > .hero-copy', '.hero > .search-box', '.hero > .suggestions', '.hero > .hero-note',
-  '.browse-section .section-heading', '.browse-section .category-grid', '.browse-section .more-categories',
-  '.featured-section .section-heading', '.featured-section .issue-list',
+  '.browse-section .section-heading', '.browse-section .category-card', '.browse-section .more-categories',
+  '.featured-section .section-heading', '.featured-section .issue-row',
   '.how-section .how-intro', '.how-section .step',
   '.cta-section > *',
   '.show-hero-copy > *', '.show-hero-art', '.show-intro > *', '.show-section-heading', '.show-feature-list article', '.show-cta > *',
@@ -65,6 +65,7 @@ if (revealItems.length) {
   revealItems.forEach(item => item.classList.add('scroll-reveal'));
 
   let scrollTicking = false;
+  let scrollIdleTimer;
   const updateScrollMotion = () => {
     const viewportHeight = window.innerHeight;
     const fadeDistance = Math.min(120, viewportHeight * .18);
@@ -79,17 +80,21 @@ if (revealItems.length) {
     revealItems.forEach((item, index) => {
       item.style.setProperty('--scroll-opacity', opacities[index].toFixed(3));
     });
+    document.documentElement.classList.add('is-scrolling');
     scrollTicking = false;
   };
 
   const scheduleScrollMotion = () => {
+    window.clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = window.setTimeout(() => {
+      document.documentElement.classList.remove('is-scrolling');
+    }, 140);
     if (!scrollTicking) {
       window.requestAnimationFrame(updateScrollMotion);
       scrollTicking = true;
     }
   };
   window.addEventListener('scroll', scheduleScrollMotion, { passive:true });
-  window.addEventListener('resize', scheduleScrollMotion);
 }
 
 function startDiagnosis(value = '') {
