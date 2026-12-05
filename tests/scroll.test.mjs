@@ -10,43 +10,60 @@ test('content fades at both viewport edges and reverses immediately with scrolli
   const properties = new Map();
   const listeners = new Map();
   const frames = [];
-  const rootClasses = new Set();
-  let idleCallback;
-  const item = {classList:{add() {}}, style:{setProperty:(key, value) => properties.set(key, value)}, getBoundingClientRect:() => ({top, bottom:top + height, height})};
+  const surfaceClasses = new Set();
+  const surfaceEvents = new Map();
+  const surface = {
+    classList:{add:name => surfaceClasses.add(name), remove:name => surfaceClasses.delete(name)},
+    style:{setProperty:(key, value) => properties.set(key, value)},
+    getBoundingClientRect:() => ({left:10, top:20}),
+    addEventListener:(name, callback) => surfaceEvents.set(name, callback)
+  };
+  const item = {
+    classList:{add() {}},
+    style:{setProperty:(key, value) => properties.set(key, value)},
+    getBoundingClientRect() {
+      const offset = parseFloat(properties.get('--scroll-slide')) || 0;
+      return {top:top + offset, bottom:top + offset + height, height};
+    }
+  };
   const context = vm.createContext({
     document:{
-      documentElement:{classList:{add:name => rootClasses.add(name), remove:name => rootClasses.delete(name)}},
       querySelector:() => null,
-      querySelectorAll:selector => selector.includes('.hero >') ? [item] : []
+      querySelectorAll:selector => selector.includes('.hero >') ? [item] : selector === '.blueprint-surface' ? [surface] : []
     },
     window:{
       innerHeight:800,
       addEventListener:(name, callback) => listeners.set(name, callback),
-      requestAnimationFrame:callback => frames.push(callback),
-      setTimeout:callback => { idleCallback = callback; return 1; },
-      clearTimeout:() => { idleCallback = undefined; }
+      requestAnimationFrame:callback => frames.push(callback)
     }
   });
   const auth = new vm.SourceTextModule('export const getUser = async () => null; export const getProfile = () => ({});', {context});
   const module = new vm.SourceTextModule(source, {context});
   await module.link(() => auth); await module.evaluate();
   assert.equal(properties.has('--scroll-opacity'), false, 'No fade runs before scrolling');
-  assert.equal(rootClasses.has('is-scrolling'), false);
-  assert.equal(listeners.has('resize'), false);
   const scrollTo = position => {
     top = position; listeners.get('scroll')(); frames.splice(0).forEach(frame => frame());
     return Number(properties.get('--scroll-opacity'));
   };
   assert.equal(scrollTo(800), 0);
-  assert.equal(rootClasses.has('is-scrolling'), true);
   assert.equal(scrollTo(750), .5);
+  assert.equal(properties.get('--scroll-slide'), '10px');
   assert.equal(scrollTo(600), 1);
   assert.equal(scrollTo(-50), .5);
+  assert.equal(properties.get('--scroll-slide'), '-10px');
   assert.equal(scrollTo(-100), 0);
   assert.equal(scrollTo(-50), .5);
   assert.equal(scrollTo(200), 1);
   assert.equal(scrollTo(750), .5);
   assert.equal(scrollTo(800), 0);
-  idleCallback();
-  assert.equal(rootClasses.has('is-scrolling'), false, 'Fades turn off when scrolling stops');
+  assert.equal(frames.length, 0, 'No follow-up frame resets opacity after scrolling stops');
+
+  surfaceEvents.get('pointermove')({pointerType:'touch', clientX:40, clientY:50});
+  assert.equal(surfaceClasses.has('blueprint-active'), false);
+  surfaceEvents.get('pointermove')({pointerType:'mouse', clientX:40, clientY:50});
+  assert.equal(surfaceClasses.has('blueprint-active'), true);
+  assert.equal(properties.get('--blueprint-x'), '30px');
+  assert.equal(properties.get('--blueprint-y'), '30px');
+  surfaceEvents.get('pointerleave')();
+  assert.equal(surfaceClasses.has('blueprint-active'), false);
 });

@@ -51,6 +51,7 @@ syncPublicAccount();
 window.addEventListener('repair:auth', syncPublicAccount);
 
 const revealSelectors = [
+  '.site-header > *',
   '.hero > .eyebrow', '.hero > h1', '.hero > .hero-copy', '.hero > .search-box', '.hero > .suggestions', '.hero > .hero-note',
   '.browse-section .section-heading', '.browse-section .category-card', '.browse-section .more-categories',
   '.featured-section .section-heading', '.featured-section .issue-row',
@@ -65,37 +66,60 @@ if (revealItems.length) {
   revealItems.forEach(item => item.classList.add('scroll-reveal'));
 
   let scrollTicking = false;
-  let scrollIdleTimer;
+  const slideOffsets = new WeakMap();
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const updateScrollMotion = () => {
     const viewportHeight = window.innerHeight;
-    const fadeDistance = Math.min(120, viewportHeight * .18);
+    const fadeDistance = Math.min(220, viewportHeight * .28);
+    const page = document.scrollingElement;
+    const fromTop = page?.scrollTop ?? Infinity;
+    const fromBottom = page ? page.scrollHeight - page.clientHeight - page.scrollTop : Infinity;
 
     // Measure before writing styles; visibility follows position in either direction.
-    const opacities = Array.from(revealItems, item => {
+    const effects = Array.from(revealItems, item => {
       const rect = item.getBoundingClientRect();
-      const range = Math.max(1, Math.min(fadeDistance, rect.height));
-      return Math.max(0, Math.min(1, rect.bottom / range, (viewportHeight - rect.top) / range));
+      // Remove the previous slide from the measured position to avoid feedback.
+      const previousOffset = reducedMotion?.matches ? 0 : (slideOffsets.get(item) ?? 0);
+      const range = Math.max(1, Math.min(fadeDistance, Math.max(96, rect.height)));
+      const top = Math.max(1 - fromTop / range, (rect.bottom - previousOffset) / range);
+      const bottom = Math.max(1 - fromBottom / range, (viewportHeight - rect.top + previousOffset) / range);
+      const progress = Math.max(0, Math.min(1, top, bottom));
+      const opacity = progress * progress * (3 - 2 * progress);
+      const offset = (top < bottom ? -20 : 20) * (1 - opacity);
+      return {opacity, offset};
     });
 
     revealItems.forEach((item, index) => {
-      item.style.setProperty('--scroll-opacity', opacities[index].toFixed(3));
+      const {opacity, offset} = effects[index];
+      slideOffsets.set(item, offset);
+      item.style.setProperty('--scroll-opacity', opacity.toFixed(3));
+      item.style.setProperty('--scroll-slide', `${offset}px`);
     });
-    document.documentElement.classList.add('is-scrolling');
     scrollTicking = false;
   };
 
   const scheduleScrollMotion = () => {
-    window.clearTimeout(scrollIdleTimer);
-    scrollIdleTimer = window.setTimeout(() => {
-      document.documentElement.classList.remove('is-scrolling');
-    }, 140);
     if (!scrollTicking) {
       window.requestAnimationFrame(updateScrollMotion);
       scrollTicking = true;
     }
   };
   window.addEventListener('scroll', scheduleScrollMotion, { passive:true });
+  window.addEventListener('resize', scheduleScrollMotion);
 }
+
+document.querySelectorAll('.blueprint-surface').forEach(surface => {
+  surface.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    const rect = surface.getBoundingClientRect();
+    surface.style.setProperty('--blueprint-x', `${event.clientX - rect.left}px`);
+    surface.style.setProperty('--blueprint-y', `${event.clientY - rect.top}px`);
+    surface.classList.add('blueprint-active');
+  }, { passive:true });
+  const clearGlow = () => surface.classList.remove('blueprint-active');
+  surface.addEventListener('pointerleave', clearGlow);
+  surface.addEventListener('pointercancel', clearGlow);
+});
 
 function startDiagnosis(value = '') {
   const issue = value.trim();
