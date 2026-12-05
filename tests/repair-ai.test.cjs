@@ -40,6 +40,20 @@ test('rejects expired and unconfirmed sessions without spending AI tokens',async
 test('missing OpenAI key is reported honestly without a fake result',async()=>{
   const result=await request({env:{}}); assert.equal(result.status,503); assert.equal(result.data.code,'AI_NOT_CONFIGURED'); assert.equal(result.data.result,undefined); assert.equal(result.calls.length,1);
 });
+test('catalog review returns an editable suggestion and preserves the submitted model', async () => {
+  const body = {action:'refine-catalog', draft:{category:'Cleaning',item:'Vacuum',model:'',note:''}, categories:['Home']};
+  const result = await request({
+    body,
+    auth:{...authUser,id:'catalog-test'},
+    upstream:() => success({category:'Home',item:'Vacuum cleaner',model:'Invented model',note:''})
+  });
+  assert.equal(result.status,200);
+  assert.deepEqual(result.data.result,{category:'Home',item:'Vacuum cleaner',model:'',note:''});
+  assert.equal(JSON.parse(result.calls[1].options.body).text.format.name,'catalog_suggestion');
+  const unavailable = await request({body,env:{}});
+  assert.equal(unavailable.data.code,'AI_NOT_CONFIGURED');
+  assert.equal(unavailable.calls.length,1);
+});
 test('diagnosis requires a confirmed object name and observations',()=>{
   assert.throws(()=>validateInput({action:'diagnose',object:{},symptom:'A noise'}),/Confirm the object/);
   assert.throws(()=>validateInput({action:'identify'}),/Add a photo/);

@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="database.css" />
+    <link rel="stylesheet" href="database.css?v=catalog-review" />
   </head>
   <body class="database-page">
     <div class="database-shell">
@@ -20,10 +20,35 @@
           <a class="database-back" id="database-back" href="database.html">← Back to database</a>
           <section class="database-heading"><p class="eyebrow dark-eyebrow" id="database-kicker">Item database / 01</p><h1 id="database-title">Find any item.</h1><p id="database-copy">Start with a category. We’ll take you from the general item, to the model, to the right repair path.</p><form class="database-search" id="database-search-form"><label class="sr-only" for="database-search-input">Search the item database</label><input id="database-search-input" name="search" placeholder="Search general items, models, or categories" autocomplete="off" /><button type="submit">Search database <span>↗</span></button></form></section>
           <section id="database-results" class="database-results" aria-live="polite"></section>
-          <section class="database-specify" aria-labelledby="specify-title"><div class="database-specify-copy"><p class="eyebrow dark-eyebrow">Can’t find it?</p><h2 id="specify-title">Specify your item.</h2><p>Add the category, type of item, and model of item. The entry will be shared in the database for everyone.</p></div><form id="specify-form" class="database-specify-form"><label for="specify-category">Category</label><select id="specify-category" name="category"><option>Electronics</option><option>Home</option><option>Vehicles</option><option>Clothing &amp; gear</option><option>Other</option></select><label for="specify-item">Type of item</label><input id="specify-item" name="item" placeholder="e.g. Air purifier, phone, desk lamp" required /><label for="specify-model">Model of item <span>optional if unknown</span></label><input id="specify-model" name="model" placeholder="e.g. Blueair 211+ or general item" /><label for="specify-note">What should we know? <span>optional</span></label><textarea id="specify-note" name="note" rows="2" placeholder="A short note about this item"></textarea><button type="submit">Add to shared database <span>＋</span></button></form><p class="database-specify-status" id="specify-status" role="status"></p></section>
+          <section class="database-specify" aria-labelledby="specify-title">
+            <div class="database-specify-copy">
+              <h2 id="specify-title">Add to the item database</h2>
+              <p>Choose or create a category, enter the general item type, and add the model if you know it. Your submitted entry is visible to other members.</p>
+            </div>
+            <form id="specify-form" class="database-specify-form">
+              <label for="specify-category">Category</label>
+              <input id="specify-category" name="category" list="catalog-categories" maxlength="100" placeholder="Choose or type a category" required />
+              <datalist id="catalog-categories"></datalist>
+              <label for="specify-item">Item type</label>
+              <input id="specify-item" name="item" maxlength="160" placeholder="e.g. Desk lamp" required />
+              <label for="specify-model">Model <span>optional</span></label>
+              <input id="specify-model" name="model" maxlength="160" placeholder="e.g. Blueair 211+" />
+              <label for="specify-note">Catalog note <span>optional</span></label>
+              <textarea id="specify-note" name="note" rows="2" maxlength="500" placeholder="A short description without personal details"></textarea>
+              <button type="button" id="specify-refine">Review with AI</button>
+              <div id="specify-review" class="catalog-review" hidden>
+                <strong>Suggested changes</strong>
+                <dl id="specify-suggestion"></dl>
+                <button type="button" id="specify-apply">Apply suggestion</button>
+                <button type="button" id="specify-dismiss">Keep my version</button>
+              </div>
+              <button type="submit">Add to shared database</button>
+              <p class="database-specify-status" id="specify-status" role="status"></p>
+            </form>
+          </section>
         </div>
       </main>
     </div>
-    <script type="module" src="database.js"></script>
+    <script type="module" src="database.js?v=catalog-review"></script>
   </body>
 </html>

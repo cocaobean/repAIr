@@ -1,4 +1,5 @@
 import { requireUser, getClient } from './auth.js';
+import { readCatalogEntries } from './shared-catalog.js';
 import { repairCatalog } from './repair-catalog.js';
 import { readDraft, writeDraft } from './repair-draft.js';
 
@@ -254,4 +255,10 @@ if(incomingIssue && !incomingIssue.startsWith('I need to repair my ') && draft.s
   if(!selection){draft.stage='find';draft.confirmed=false;draft.result=null;draft.history=[];}
 }
 render();
-try { const response=await fetch('/api/items',{cache:'no-store'}); if(response.ok){ const records=await response.json(); if(Array.isArray(records)) sharedItems=records.filter(record=>typeof record.item==='string').map(record=>({name:record.item,category:record.category||'Other',description:record.note||'Shared database item',models:[record.model||record.item]})); } } catch {}
+try {
+  const records = await readCatalogEntries(await getClient());
+  sharedItems = records.map(record => ({
+    name:record.item, category:record.category, description:record.note || 'Shared database item',
+    models:record.model ? [record.model] : []
+  }));
+} catch { /* The built-in catalog is still available. */ }

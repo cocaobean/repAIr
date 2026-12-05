@@ -52,7 +52,7 @@
 .workspace-nav a .sidebar-link-label { color:inherit; font-size:inherit; width:auto; white-space:nowrap; }
 .sidebar-bottom a, .sidebar-bottom button { align-items:center; display:flex; gap:10px; min-height:28px; }
 .sidebar-bottom .sidebar-link-label { color:inherit; margin:0; order:-1; }
-.sidebar-toggle { display:inline-flex; align-items:center; justify-content:center; flex:0 0 36px; width:36px; height:36px; border:1px solid var(--line); border-radius:5px; }
+.sidebar-toggle { display:inline-flex; align-items:center; justify-content:center; flex:0 0 36px; width:36px; height:36px; border:0; border-radius:5px; }
 .sidebar-toggle:hover { background:var(--cream); }
 .sidebar-toggle:focus-visible, .sidebar-close:focus-visible { outline:2px solid var(--orange); outline-offset:3px; }
 .workspace-topbar { gap:12px; }
