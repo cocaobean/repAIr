@@ -70,7 +70,7 @@ if (revealItems.length) {
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const updateScrollMotion = () => {
     const viewportHeight = window.innerHeight;
-    const fadeDistance = Math.min(220, viewportHeight * .28);
+    const fadeDistance = Math.min(260, viewportHeight * .25);
     const page = document.scrollingElement;
     const fromTop = page?.scrollTop ?? Infinity;
     const fromBottom = page ? page.scrollHeight - page.clientHeight - page.scrollTop : Infinity;
@@ -80,12 +80,12 @@ if (revealItems.length) {
       const rect = item.getBoundingClientRect();
       // Remove the previous slide from the measured position to avoid feedback.
       const previousOffset = reducedMotion?.matches ? 0 : (slideOffsets.get(item) ?? 0);
-      const range = Math.max(1, Math.min(fadeDistance, Math.max(96, rect.height)));
-      const top = Math.max(1 - fromTop / range, (rect.bottom - previousOffset) / range);
-      const bottom = Math.max(1 - fromBottom / range, (viewportHeight - rect.top + previousOffset) / range);
+      const inset = Math.min(64, rect.height / 2);
+      const top = Math.max(1 - fromTop / fadeDistance, (rect.bottom - previousOffset - inset) / fadeDistance);
+      const bottom = Math.max(1 - fromBottom / fadeDistance, (viewportHeight - rect.top + previousOffset - inset) / fadeDistance);
       const progress = Math.max(0, Math.min(1, top, bottom));
       const opacity = progress * progress * (3 - 2 * progress);
-      const offset = (top < bottom ? -20 : 20) * (1 - opacity);
+      const offset = (top < bottom ? -36 : 36) * (1 - opacity);
       return {opacity, offset};
     });
 
@@ -112,8 +112,12 @@ document.querySelectorAll('.blueprint-surface').forEach(surface => {
   surface.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
     const rect = surface.getBoundingClientRect();
-    surface.style.setProperty('--blueprint-x', `${event.clientX - rect.left}px`);
-    surface.style.setProperty('--blueprint-y', `${event.clientY - rect.top}px`);
+    const x = `${event.clientX - rect.left}px`;
+    const y = `${event.clientY - rect.top}px`;
+    surface.style.setProperty('--blueprint-x', x);
+    surface.style.setProperty('--blueprint-y', y);
+    surface.style.setProperty('--blueprint-trail-x', x);
+    surface.style.setProperty('--blueprint-trail-y', y);
     surface.classList.add('blueprint-active');
   }, { passive:true });
   const clearGlow = () => surface.classList.remove('blueprint-active');

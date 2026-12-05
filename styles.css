@@ -49,7 +49,20 @@ h1 em, h2 em { color:var(--lime); font-family:Georgia,serif; font-weight:400; le
 .scroll-reveal:not(:focus-within) { opacity:var(--scroll-opacity, 1); }
 .scroll-reveal { translate:0 var(--scroll-slide, 0px); }
 .hero, .browse-section, .featured-section, .how-section, .cta-section { isolation:isolate; overflow:hidden; position:relative; }
-.blueprint-surface::before {
+@property --blueprint-trail-x {
+  syntax:'<length-percentage>';
+  inherits:true;
+  initial-value:50%;
+}
+@property --blueprint-trail-y {
+  syntax:'<length-percentage>';
+  inherits:true;
+  initial-value:50%;
+}
+.blueprint-surface.blueprint-active {
+  transition:--blueprint-trail-x 180ms ease-out, --blueprint-trail-y 180ms ease-out;
+}
+.blueprint-surface::before, .blueprint-surface::after {
   content:'';
   position:absolute;
   inset:0;
@@ -57,13 +70,18 @@ h1 em, h2 em { color:var(--lime); font-family:Georgia,serif; font-weight:400; le
   pointer-events:none;
   opacity:0;
   transition:opacity 260ms ease;
-  background:
-    linear-gradient(rgba(151,222,255,.24) 1px, transparent 1px) 0 0 / 36px 36px,
-    linear-gradient(90deg, rgba(151,222,255,.24) 1px, transparent 1px) 0 0 / 36px 36px,
-    radial-gradient(circle at var(--blueprint-x) var(--blueprint-y), rgba(78,172,231,.22), transparent 260px);
-  mask-image:radial-gradient(circle at var(--blueprint-x, 50%) var(--blueprint-y, 50%), #000, transparent 280px);
 }
-.blueprint-surface.blueprint-active::before { opacity:1; }
+.blueprint-surface::before {
+  background:
+    linear-gradient(rgba(151,222,255,.12) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, rgba(151,222,255,.12) 1px, transparent 1px) 0 0 / 36px 36px,
+    radial-gradient(circle at var(--blueprint-x, 50%) var(--blueprint-y, 50%), rgba(78,172,231,.09), transparent 145px);
+  mask-image:radial-gradient(circle at var(--blueprint-x, 50%) var(--blueprint-y, 50%), #000, transparent 160px);
+}
+.blueprint-surface::after {
+  background:radial-gradient(circle at var(--blueprint-trail-x) var(--blueprint-trail-y), rgba(100,193,245,.085), transparent 155px);
+}
+.blueprint-surface.blueprint-active::before, .blueprint-surface.blueprint-active::after { opacity:1; }
 .hero > .eyebrow, .hero > h1, .hero > .hero-copy, .hero > .search-box, .hero > .suggestions { position:relative; z-index:1; }
 .hero > .hero-note, .browse-section > *, .featured-section > *, .how-section > *, .cta-section > * { position:relative; z-index:1; }
 .diagnosis-panel { background:var(--lime); border-radius:4px; box-shadow:0 20px 70px rgba(24,34,31,.22); left:50%; max-width:650px; padding:27px 34px 34px; position:fixed; top:50%; transform:translate(-50%,-50%); width:calc(100% - 36px); z-index:10; }
@@ -83,7 +101,8 @@ h1 em, h2 em { color:var(--lime); font-family:Georgia,serif; font-weight:400; le
   html { scroll-behavior:auto; }
   .scroll-reveal:not(:focus-within) { opacity:1; }
   .scroll-reveal { translate:none; }
-  .blueprint-surface::before { display:none; }
+  .blueprint-surface.blueprint-active { transition:none; }
+  .blueprint-surface::before, .blueprint-surface::after { display:none; }
 }
 
 /* Editorial cleanup: readable copy and a quieter blueprint surface. */

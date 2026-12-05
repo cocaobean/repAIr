@@ -46,15 +46,15 @@ test('content fades at both viewport edges and reverses immediately with scrolli
     return Number(properties.get('--scroll-opacity'));
   };
   assert.equal(scrollTo(800), 0);
-  assert.equal(scrollTo(750), .5);
-  assert.equal(properties.get('--scroll-slide'), '10px');
-  assert.equal(scrollTo(600), 1);
-  assert.equal(scrollTo(-50), .5);
-  assert.equal(properties.get('--scroll-slide'), '-10px');
+  assert.equal(scrollTo(650), .5);
+  assert.equal(properties.get('--scroll-slide'), '18px');
+  assert.equal(scrollTo(550), 1);
+  assert.equal(scrollTo(50), .5);
+  assert.equal(properties.get('--scroll-slide'), '-18px');
   assert.equal(scrollTo(-100), 0);
-  assert.equal(scrollTo(-50), .5);
+  assert.equal(scrollTo(50), .5);
   assert.equal(scrollTo(200), 1);
-  assert.equal(scrollTo(750), .5);
+  assert.equal(scrollTo(650), .5);
   assert.equal(scrollTo(800), 0);
   assert.equal(frames.length, 0, 'No follow-up frame resets opacity after scrolling stops');
 
@@ -64,6 +64,8 @@ test('content fades at both viewport edges and reverses immediately with scrolli
   assert.equal(surfaceClasses.has('blueprint-active'), true);
   assert.equal(properties.get('--blueprint-x'), '30px');
   assert.equal(properties.get('--blueprint-y'), '30px');
+  assert.equal(properties.get('--blueprint-trail-x'), '30px');
+  assert.equal(properties.get('--blueprint-trail-y'), '30px');
   surfaceEvents.get('pointerleave')();
   assert.equal(surfaceClasses.has('blueprint-active'), false);
 });
