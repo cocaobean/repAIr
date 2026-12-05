@@ -1,5 +1,6 @@
 import { requireUser, getProfile, profileKey, getClient, signOut } from './auth.js';
-await requireUser();
+import { isCatalogModerator } from './shared-catalog.js?v=moderation';
+const user = await requireUser();
 const profileStorageKey = profileKey();
 const defaults = { displayName:'Your workspace', email:'you@example.com', avatar:'', diagnosisStart:'ask', repairTips:true, emailUpdates:false, passwordUpdatedAt:'' };
 const message = document.querySelector('#profile-message');
@@ -101,17 +102,25 @@ document.querySelector('#reset-profile')?.addEventListener('click', () => {
   profile = loadProfile(); renderProfile(); showMessage('Local preferences and photo reset.');
 });
 
-const signOutButtons = Array.from(document.querySelectorAll('[data-profile-sign-out]'));
-signOutButtons.forEach(button => button.addEventListener('click', async () => {
-  signOutButtons.forEach(control => { control.disabled = true; });
+const signOutButton = document.querySelector('#profile-sign-out');
+const sessionStatus = document.querySelector('#profile-session-status');
+signOutButton.addEventListener('click', async () => {
+  signOutButton.disabled = true;
+  sessionStatus.textContent = '';
   try {
     await signOut();
   } catch (error) {
-    showMessage(error.message);
-    signOutButtons.forEach(control => { control.disabled = false; });
-    button.focus();
+    sessionStatus.textContent = error.message;
+    signOutButton.disabled = false;
+    signOutButton.focus();
   }
-}));
+});
 document.querySelector('#profile-close-button')?.addEventListener('click', closeProfile);
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeProfile(); });
 renderProfile();
+
+getClient().then(client => isCatalogModerator(client,user.id)).then(allowed => {
+  if (!allowed) return;
+  document.querySelector('#profile-role').textContent = 'Moderator';
+  document.querySelectorAll('[data-profile-moderator]').forEach(link => { link.hidden = false; });
+}).catch(() => {});
