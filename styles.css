@@ -139,7 +139,21 @@ h1 em, h2 em { color:var(--lime); font-family:Georgia,serif; font-weight:400; le
 .header-catalog-search input { flex:1; min-width:0; border:0; border-radius:3px; padding:8px 10px; font-size:.88rem; color:var(--ink); background:white; }
 .header-catalog-search button { background:#175d8d; color:white; border-radius:4px; padding:8px 12px; font-size:.8rem; }
 .hero .hero-note { margin-top:18px; }
-.hero .hero-workspace-link { display:inline-block; margin:0; padding:10px 18px; background:var(--lime); color:var(--ink); border:0; border-radius:5px; font-size:.9rem; font-weight:600; }
+.hero .hero-workspace-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin:0;
+  padding:8px 18px;
+  background:rgba(191,232,247,.06);
+  color:#d8f2fc;
+  border:1px solid rgba(191,232,247,.58);
+  border-radius:999px;
+  font-size:.9rem;
+  font-weight:600;
+}
+.hero .hero-workspace-link:hover { background:rgba(191,232,247,.14); border-color:var(--lime); }
+.hero .hero-workspace-link:focus-visible { outline:2px solid var(--lime); outline-offset:3px; }
 .hero .hero-workspace-link span { margin:0; color:inherit; }
 .hero .suggestions button { color:#d2e5f2; border-color:#7794aa; background:#183b54; }
 @media (max-width:540px) {
