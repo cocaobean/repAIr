@@ -17,20 +17,38 @@ function plan() {
 const goodInput = {action:'diagnose',object:{name:'Desk lamp',category:'Home',model:''},symptom:'It does not turn on.'};
 const authUser = {id:'test-'+Math.random(),email_confirmed_at:'2026-11-21T00:00:00Z'};
 function success(result) { return new Response(JSON.stringify({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(result)}]}]})); }
-async function request({body=goodInput,auth=authUser,env={OPENAI_API_KEY:'test-only-secret'},token='test.token',method='POST',upstream=()=>success(plan())}={}) {
+async function request({body=goodInput,auth=authUser,env={KEYGEN_URL:'https://keygen.example',KEYGEN_TOKEN:'test-minddo-token'},token='test.token',method='POST',upstream=()=>success(plan()),keygen,logger,allowGuests=false}={}) {
   const calls=[];
+  const keyCalls=[];
   const fetcher=async (url,options) => {
+    if (url.endsWith('/api/lookup-key')) {
+      keyCalls.push({url,options});
+      if (keygen) return keygen();
+      return Response.json({apiKey:keyCalls.length === 1 ? 'test-only-secret' : 'replacement-key',expiresAt:'2100-01-01T00:00:00Z'});
+    }
     calls.push({url,options});
     if(url.includes('/auth/v1/user')) return auth===null?new Response('{}',{status:401}):new Response(JSON.stringify(auth));
     return upstream(url,options);
   };
   const headers={};
   const res={setHeader:(name,value)=>{headers[name]=value;},writeHead:(status,values)=>{res.status=status;Object.assign(headers,values);},end:value=>{res.data=JSON.parse(value);}};
-  await createHandler({env,fetcher})({method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body},res);
-  return {...res,calls,headers};
+  await createHandler({env,fetcher,logger,allowGuests})({method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body},res);
+  return {...res,calls,keyCalls,headers};
 }
 test('rejects unsigned requests before any upstream calls',async()=>{
   const result=await request({token:null}); assert.equal(result.status,401); assert.equal(result.calls.length,0);
+});
+test('guest diagnosis can run without an account and can be disabled separately',async()=>{
+  const guest = await request({token:null,allowGuests:true});
+  assert.equal(guest.status,200);
+  assert.equal(guest.calls.length,1);
+  assert.match(guest.calls[0].url,/api\.openai\.com/);
+  const disabled = await request({token:null,allowGuests:true,env:{REPAIR_GUEST_AI:'off'}});
+  assert.equal(disabled.status,401);
+  assert.equal(disabled.keyCalls.length,0);
+  const expired = await request({auth:null,allowGuests:true});
+  assert.equal(expired.status,401);
+  assert.equal(expired.keyCalls.length,0);
 });
 test('rejects expired and unconfirmed sessions without spending AI tokens',async()=>{
   for(const auth of [null,{id:'unconfirmed',email_confirmed_at:null}]) {
@@ -104,6 +122,29 @@ test('refusal, malformed and incomplete results never become repair plans',async
 test('upstream errors do not expose private key or raw provider messages',async()=>{
   const result=await request({upstream:()=>new Response('private provider error test-only-secret',{status:401})});
   assert.equal(result.status,502); assert.equal(JSON.stringify(result.data).includes('test-only-secret'),false);
+  assert.equal(result.keyCalls.length,2);
+  assert.equal(result.calls.length,3);
+});
+test('a rejected key is replaced once and the browser receives only the answer',async()=>{
+  const result=await request({upstream:(_url, options) => options.headers.Authorization === 'Bearer test-only-secret'
+    ? new Response('',{status:401}) : success(plan())});
+  assert.equal(result.status,200);
+  assert.equal(result.keyCalls.length,2);
+  assert.equal(result.keyCalls[0].options.method,'POST');
+  assert.equal(result.keyCalls[0].options.headers.Authorization,'Bearer test-minddo-token');
+  assert.deepEqual(result.data,{result:plan()});
+});
+test('a key-service error shows its message and logs its fix once',async()=>{
+  const log=[];
+  const result=await request({
+    logger:{error:(...args) => log.push(args.join(' '))},
+    keygen:() => Response.json({error:{message:'Connection disabled',fix:'Enable the integration'}},{status:403})
+  });
+  assert.equal(result.keyCalls.length,1);
+  assert.equal(result.calls.length,1);
+  assert.equal(result.data.error,'Connection disabled');
+  assert.equal(JSON.stringify(result.data).includes('Enable the integration'),false);
+  assert.deepEqual(log,['MindDo key lookup: Enable the integration']);
 });
 test('guards cap requests per user in each runtime',()=>{
   const id='quota-'+Math.random(); for(let i=0;i<6;i++) assert.equal(takeSlot(id,1000),true);

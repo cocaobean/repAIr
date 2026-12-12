@@ -1,6 +1,6 @@
-import { requireUser, getClient } from './auth.js';
+import { getWorkspaceUser, getClient } from './auth.js?v=guest';
 import { readCatalogEntries, readCatalogSubmissions, submitCatalogEntry } from './shared-catalog.js?v=moderation';
-const databaseUser = await requireUser();
+const databaseUser = await getWorkspaceUser();
 
 import { repairCatalog as database } from './repair-catalog.js';
 
@@ -88,7 +88,6 @@ function renderDatabase() {
 }
 async function bootDatabase() {
   renderDatabase();
-  if (!databaseUser) return;
   const submissions = document.querySelector('#catalog-submissions');
   async function refreshSubmissions() {
     const records = await readCatalogSubmissions(await getClient(), databaseUser.id);
@@ -121,6 +120,10 @@ async function bootDatabase() {
       return;
     }
     const submit = specifyForm.querySelector('[type="submit"]');
+    if (databaseUser.isGuest) {
+      location.href = 'diagnosis.html?' + new URLSearchParams({catalog:'1',modelLookup:model});
+      return;
+    }
     submit.disabled = true;
     specifyStatus.textContent = 'Submitting…';
     try {
@@ -141,6 +144,6 @@ async function bootDatabase() {
   } catch {
     if (!specifyStatus.textContent) specifyStatus.textContent = 'Shared entries could not load. You can still browse the built-in catalog.';
   }
-  refreshSubmissions().catch(() => {});
+  if (!databaseUser.isGuest) refreshSubmissions().catch(() => {});
 }
 bootDatabase();

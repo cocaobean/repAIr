@@ -43,6 +43,10 @@ async function initialize() {
 }
 export const ready = initialize();
 export async function getUser() { await ready; return currentUser; }
+export async function getWorkspaceUser() {
+  const user = await getUser();
+  return user?.email_confirmed_at ? user : {id:'local-guest',isGuest:true};
+}
 export async function getClient() {
   await ready;
   if (!client || setupError) throw new Error(setupError || 'Sign-in is unavailable. Please try again.');

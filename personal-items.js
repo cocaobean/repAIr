@@ -1,5 +1,7 @@
 import { builtInTypes, findItemMatches } from './catalog-matching.js';
 import { readCatalogEntries } from './shared-catalog.js?v=moderation';
+import { readGuestItems, saveGuestItem, deleteGuestItem } from './guest-items.js';
+import { getClient } from './auth.js?v=guest';
 
 const table = 'repair_personal_items';
 const columns = 'id,name,item,category,model';
@@ -7,6 +9,7 @@ const fields = ['name','item','category','model'];
 const normalize = value => String(value || '').trim().toLowerCase();
 
 export async function setupInventory(clientPromise, repairs, userId) {
+  const guest = clientPromise === null;
   const form = document.querySelector('#inventory-editor');
   const status = document.querySelector('#inventory-status');
   const list = document.querySelector('#inventory-list');
@@ -90,13 +93,14 @@ export async function setupInventory(clientPromise, repairs, userId) {
   function setBusy(value) {
     busy = value;
     for (const control of form.elements) control.disabled = value;
-    add.disabled = value || !client;
+    add.disabled = value || (!guest && !client);
   }
 
   setBusy(true);
   try {
-    const service = await clientPromise;
-    for (let start = 0; ; start += 250) {
+    if (guest) items = readGuestItems();
+    const service = guest ? null : await clientPromise;
+    for (let start = 0; service; start += 250) {
       const {data,error} = await service.from(table).select(columns)
         .order('created_at').order('id').range(start,start+249);
       if (error) throw error;
@@ -104,16 +108,17 @@ export async function setupInventory(clientPromise, repairs, userId) {
       if (data.length < 250) break;
     }
     client = service;
-    status.textContent = '';
+    status.textContent = guest ? 'Guest items are saved in this browser.' : '';
     render();
   } catch {
     status.textContent = 'Your items could not load. Refresh the page to try again.';
   } finally {
     setBusy(false);
   }
-  if (!client) return;
+  if (!guest && !client) return;
 
-  catalog = readCatalogEntries(client).then(records => [...records,...builtInTypes]).catch(() => builtInTypes);
+  catalog = (guest ? getClient() : Promise.resolve(client))
+    .then(readCatalogEntries).then(records => [...records,...builtInTypes]).catch(() => builtInTypes);
 
   add.addEventListener('click', () => openEditor());
   search.addEventListener('input', render);
@@ -182,9 +187,14 @@ export async function setupInventory(clientPromise, repairs, userId) {
     setBusy(true);
     status.textContent = 'Saving item…';
     try {
-      const change = editing ? client.from(table).update(draft).eq('id',editing.id) : client.from(table).insert(draft);
-      const {data,error} = await change.select(columns).single();
-      if (error) throw error;
+      let data;
+      if (guest) data = saveGuestItem(draft,editing?.id);
+      else {
+        const change = editing ? client.from(table).update(draft).eq('id',editing.id) : client.from(table).insert(draft);
+        const response = await change.select(columns).single();
+        if (response.error) throw response.error;
+        data = response.data;
+      }
       items = editing ? items.map(record => record.id === data.id ? data : record) : [...items,data];
       search.value = '';
       render();
@@ -202,8 +212,11 @@ export async function setupInventory(clientPromise, repairs, userId) {
     if (busy || !editing || !window.confirm(`Delete “${editing.name}” from My items?`)) return;
     setBusy(true);
     try {
-      const {error} = await client.from(table).delete().eq('id',editing.id).select('id').single();
-      if (error) throw error;
+      if (guest) deleteGuestItem(editing.id);
+      else {
+        const {error} = await client.from(table).delete().eq('id',editing.id).select('id').single();
+        if (error) throw error;
+      }
       items = items.filter(record => record.id !== editing.id);
       render();
       closeEditor();

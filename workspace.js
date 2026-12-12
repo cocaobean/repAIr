@@ -1,7 +1,7 @@
-import { requireUser, getProfile, signOut, getClient } from './auth.js';
-import { setupInventory } from './personal-items.js?v=catalog-picker';
+import { getWorkspaceUser, getProfile, signOut, getClient } from './auth.js?v=guest';
+import { setupInventory } from './personal-items.js?v=guest';
 import { isCatalogModerator } from './shared-catalog.js?v=moderation';
-const workspaceUser = await requireUser();
+const workspaceUser = await getWorkspaceUser();
 
 const diagnoseForm = document.querySelector('#workspace-diagnose-form');
 const issueInput = document.querySelector('#workspace-issue');
@@ -31,6 +31,15 @@ function syncWorkspaceNavigation() {
 window.addEventListener('hashchange', syncWorkspaceNavigation);
 syncWorkspaceNavigation();
 syncWorkspaceProfile();
+if (workspaceUser.isGuest) {
+  const account = document.querySelector('.workspace-user');
+  account.href = 'login.html';
+  account.setAttribute('aria-label','Sign in');
+  account.querySelector('[data-profile-name]').textContent = 'Sign in';
+  account.querySelector('[data-profile-avatar]').hidden = true;
+  document.querySelector('#logout-button').hidden = true;
+  document.querySelector('.workspace-status').textContent = 'Guest workspace';
+}
 
 function syncSavedRepairs() {
   let records;
@@ -50,8 +59,8 @@ function syncSavedRepairs() {
   return records;
 }
 const savedRepairs = syncSavedRepairs() || [];
-if (workspaceUser) {
-  setupInventory(getClient(), savedRepairs, workspaceUser.id);
+setupInventory(workspaceUser.isGuest ? null : getClient(), savedRepairs, workspaceUser.id);
+if (!workspaceUser.isGuest) {
   getClient().then(client => isCatalogModerator(client, workspaceUser.id)).then(allowed => {
     document.querySelector('#catalog-moderation-link').hidden = !allowed;
   }).catch(() => {});

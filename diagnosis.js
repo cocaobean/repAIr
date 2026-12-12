@@ -1,10 +1,11 @@
-import { requireUser, getClient } from './auth.js';
+import { getWorkspaceUser, getClient } from './auth.js?v=guest';
+import { saveGuestItem } from './guest-items.js';
 import { readCatalogEntries, submitCatalogEntry } from './shared-catalog.js?v=moderation';
 import { builtInTypes, isListedItem } from './catalog-matching.js';
 import { repairCatalog } from './repair-catalog.js';
 import { readDraft, writeDraft } from './repair-draft.js';
 
-const user = await requireUser();
+const user = await getWorkspaceUser();
 const view = document.querySelector('#flow-view');
 const message = document.querySelector('#flow-message');
 const saveStatus = document.querySelector('#draft-status');
@@ -97,8 +98,12 @@ async function saveCatalogLookup() {
     const entry = {category,item,model};
     const published = await readCatalogEntries(client);
     const listed = isListedItem(entry,[...builtInTypes,...published]);
+    if (user.isGuest && !inventoryLookup && !listed) {
+      notice('Sign in to submit a new entry to the shared catalog. Your draft stays in this browser.',true);
+      return;
+    }
     let alreadySubmitted = false;
-    if (!listed) {
+    if (!listed && !user.isGuest) {
       try { await submitCatalogEntry(client,entry); }
       catch (error) {
         if (error.code !== '23505') throw error;
@@ -107,10 +112,14 @@ async function saveCatalogLookup() {
     }
     if (inventoryLookup) {
       const name = draft.personalName?.trim() || item.slice(0,120);
-      const {error} = await client.from('repair_personal_items').insert({...entry,name});
-      if (error) throw error;
+      if (user.isGuest) saveGuestItem({...entry,name});
+      else {
+        const {error} = await client.from('repair_personal_items').insert({...entry,name});
+        if (error) throw error;
+      }
     }
-    draft.catalogOutcome = listed ? 'This item is already in the shared catalog.'
+    draft.catalogOutcome = user.isGuest && !listed ? 'Saved on this device. Sign in to submit it to the shared catalog.'
+      : listed ? 'This item is already in the shared catalog.'
       : alreadySubmitted ? 'A matching entry has already been submitted.'
       : 'This entry is pending moderator approval.';
     draft.stage = 'catalog-done';
@@ -177,10 +186,14 @@ async function askAI(action) {
   if (busy) return false;
   busy = true; notice(''); render(); await persist();
   try {
-    const client = await getClient();
-    const {data:{session},error} = await client.auth.getSession();
-    if (error || !session) throw new Error('Your session has expired. Please sign in again.');
-    const response = await fetch('/api/diagnose',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({action,object:draft.object,notes:draft.notes,symptom:draft.symptom,area:draft.area,hazard:draft.hazard,photos:draft.photos.map(({data,caption})=>({data,caption})),history:action==='identify'?draft.identificationHistory:draft.history}),signal:AbortSignal.timeout(55000)});
+    const headers = {'Content-Type':'application/json'};
+    if (!user.isGuest) {
+      const client = await getClient();
+      const {data:{session},error} = await client.auth.getSession();
+      if (error || !session) throw new Error('Your session has expired. Please sign in again.');
+      headers.Authorization = `Bearer ${session.access_token}`;
+    }
+    const response = await fetch('/api/diagnose',{method:'POST',headers,body:JSON.stringify({action,object:draft.object,notes:draft.notes,symptom:draft.symptom,area:draft.area,hazard:draft.hazard,photos:draft.photos.map(({data,caption})=>({data,caption})),history:action==='identify'?draft.identificationHistory:draft.history}),signal:AbortSignal.timeout(55000)});
     let body;
     try { body = await response.json(); } catch { throw new Error('AI could not be reached. Please try again shortly.'); }
     if (!response.ok) throw new Error(body.error || 'AI could not complete this request.');

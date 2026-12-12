@@ -41,11 +41,9 @@ authLinks.forEach(link => {
 });
 
 workspaceLinks.forEach(link => {
-  link.href = loggedIn ? 'workspace.html' : 'login.html';
+  link.href = 'workspace.html';
   const label = link.querySelector('[data-workspace-label]');
-  if (label) label.textContent = loggedIn
-    ? (link.classList.contains('show-cta-button') ? 'Enter the repair workspace' : 'Enter workspace')
-    : (link.classList.contains('show-cta-button') ? 'Log in to enter the workspace' : 'Log in to start');
+  if (label) label.textContent = 'Enter workspace';
 });
 }
 syncPublicAccount();
