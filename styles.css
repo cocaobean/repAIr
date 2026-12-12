@@ -134,3 +134,15 @@ h1 em, h2 em { color:var(--lime); font-family:Georgia,serif; font-weight:400; le
   .step { grid-template-columns:1fr; }
   .step p { grid-column:auto; }
 }
+.site-header:has(.header-catalog-search) { gap:16px; }
+.header-catalog-search { display:flex; flex:1; max-width:500px; min-width:0; padding:4px; background:#fff; border-radius:6px; }
+.header-catalog-search input { flex:1; min-width:0; border:0; border-radius:3px; padding:8px 10px; font-size:.88rem; color:var(--ink); background:white; }
+.header-catalog-search button { background:#175d8d; color:white; border-radius:4px; padding:8px 12px; font-size:.8rem; }
+.hero .hero-note { margin-top:18px; }
+.hero .hero-workspace-link { display:inline-block; margin:0; padding:10px 18px; background:var(--lime); color:var(--ink); border:0; border-radius:5px; font-size:.9rem; font-weight:600; }
+.hero .hero-workspace-link span { margin:0; color:inherit; }
+.hero .suggestions button { color:#d2e5f2; border-color:#7794aa; background:#183b54; }
+@media (max-width:540px) {
+  .site-header:has(.header-catalog-search) { flex-wrap:wrap; gap:10px; }
+  .header-catalog-search { order:3; flex:1 0 100%; max-width:none; }
+}

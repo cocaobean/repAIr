@@ -35,7 +35,8 @@ authLinks.forEach(link => {
   } else avatar.textContent = getInitials(profile.displayName);
   const name = document.createElement('span');
   name.className = 'auth-profile-name';
-  name.textContent = profile.displayName || 'Your workspace';
+  name.textContent = 'Profile';
+  avatar.setAttribute('aria-hidden','true');
   link.append(avatar, name);
 });
 
@@ -52,7 +53,7 @@ window.addEventListener('repair:auth', syncPublicAccount);
 
 const revealSelectors = [
   '.site-header > *',
-  '.hero > .eyebrow', '.hero > h1', '.hero > .hero-copy', '.hero > .search-box', '.hero > .suggestions', '.hero > .hero-note',
+  '.hero > .eyebrow', '.hero > h1', '.hero > .hero-copy', '.hero > .search-box', '.hero > .suggestions',
   '.browse-section .section-heading', '.browse-section .category-card', '.browse-section .more-categories',
   '.featured-section .section-heading', '.featured-section .issue-row',
   '.how-section .how-intro', '.how-section .step',
