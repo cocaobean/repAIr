@@ -59,9 +59,10 @@
 .profile-stat-card-wide strong { color:var(--orange); font-size:1.55rem; margin-top:27px; }
 .profile-form-card h2, .profile-more-card h2 { font-size:1.65rem; letter-spacing:-.08em; margin:27px 0 8px; }
 .profile-card-copy { color:var(--muted); font-size:.7rem; line-height:1.5; margin:0 0 23px; max-width:330px; }
+#repair-context-form [data-preference-fields] label { display:grid; gap:7px; }
 .profile-form { display:grid; gap:8px; }
 .profile-form label:not(.profile-check-row) { color:var(--ink); font-family:var(--mono); font-size:.58rem; margin-top:6px; text-transform:uppercase; }
-.profile-form input[type=text], .profile-form input[type=email], .profile-form input[type=password], .profile-form select { background:rgba(242,247,251,.85); border:1px solid rgba(16,43,67,.17); border-radius:0; color:var(--ink); font:inherit; font-size:.72rem; outline:0; padding:12px 13px; width:100%; }
+.profile-form input[type=text], .profile-form input[type=number], .profile-form input[type=email], .profile-form input[type=password], .profile-form select { background:rgba(242,247,251,.85); border:1px solid rgba(16,43,67,.17); border-radius:0; color:var(--ink); font:inherit; font-size:.72rem; outline:0; padding:12px 13px; width:100%; }
 .profile-form input:focus, .profile-form select:focus { border-color:var(--orange); }
 .profile-form select { appearance:auto; }
 .profile-submit { background:var(--ink); color:#fff; font-size:.67rem; margin-top:14px; padding:13px 15px; text-align:left; }

@@ -42,6 +42,9 @@ h1 em, h2 em { color:var(--lime); font-family:Georgia,serif; font-weight:400; le
 .suggestions { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin:17px auto 0; max-width:670px; position:relative; }
 .suggestions button { background:transparent; border:1px solid rgba(255,255,255,.2); border-radius:20px; color:rgba(255,255,255,.55); font-family:var(--mono); font-size:.61rem; padding:8px 12px; }
 .suggestions button:hover { border-color:var(--lime); color:var(--lime); }
+.hero-start-links { position:relative; z-index:1; display:flex; justify-content:center; flex-wrap:wrap; gap:10px 22px; margin:18px 0 0; font-size:.85rem; }
+.hero-start-links a { color:var(--lime); text-decoration:underline; text-underline-offset:4px; }
+.hero-start-links a:hover { color:#fff; }
 .hero-note { align-items:center; color:rgba(255,255,255,.4); display:flex; flex-wrap:wrap; font-family:var(--mono); font-size:.58rem; gap:10px; justify-content:center; margin:38px auto 0; max-width:760px; padding:0 6vw; width:100%; }
 .hero-note span:first-child { color:var(--lime); }.note-line { background:rgba(255,255,255,.22); height:1px; width:45px; }
 .hero-workspace-link { border-bottom:1px solid rgba(191,232,247,.55); color:var(--lime); margin-left:10px; padding-bottom:3px; white-space:nowrap; }

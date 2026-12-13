@@ -4,6 +4,8 @@ import { readCatalogEntries, submitCatalogEntry } from './shared-catalog.js?v=mo
 import { builtInTypes, isListedItem } from './catalog-matching.js';
 import { repairCatalog } from './repair-catalog.js';
 import { readDraft, writeDraft } from './repair-draft.js';
+import { diagnosisPreferences, fillRepairPreferenceFields, hasRepairPreferences, itemRepairs, readPersonalItems,
+  readRepairHistory, readRepairPreferences, repairPreferenceFields, saveRepairPreferences } from './repair-context.js';
 
 const user = await getWorkspaceUser();
 const view = document.querySelector('#flow-view');
@@ -21,7 +23,7 @@ if (catalogLookup) {
   document.querySelector('.flow-heading > p:last-child').textContent = 'Confirm the item type, category, and model if you know it.';
   document.querySelector('.flow-progress').hidden = true;
 }
-const freshDraft = () => ({version:1,stage:'find',method:'',object:{name:'',category:'',model:''},confirmed:false,evidence:'',notes:'',symptom:'',area:'',hazard:false,photos:[],history:[],identificationHistory:[],result:null,questionAction:'',customAnswer:'',recheck:''});
+const freshDraft = () => ({version:1,stage:'find',method:'',object:{name:'',category:'',model:''},confirmed:false,evidence:'',notes:'',symptom:'',area:'',hazard:false,photos:[],history:[],identificationHistory:[],result:null,questionAction:'',customAnswer:'',recheck:'',personalItemId:'',usePersonalContext:true,outcome:''});
 let draft = freshDraft();
 let busy = false;
 let saveTimer;
@@ -30,6 +32,15 @@ let catalogCategory = '';
 let catalogQuery = '';
 let catalogItem = null;
 let sharedItems = [];
+let personalItems = [];
+let personalItemsFailed = false;
+let personalQuery = '';
+let preferences = readRepairPreferences(user);
+let repairHistory = readRepairHistory(user.id);
+const personalItemsReady = catalogLookup ? Promise.resolve() : (user.isGuest ? Promise.resolve(null) : getClient())
+  .then(client => readPersonalItems(client,user.id))
+  .then(items => {personalItems = items;})
+  .catch(() => {personalItemsFailed = true;});
 
 function h(value) { return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
 function notice(text, error = false) { message.textContent = text; message.classList.toggle('error',error); }
@@ -40,8 +51,8 @@ function persist() {
   return saveQueue;
 }
 function queueSave() { saveStatus.textContent = 'Saving your draft…'; clearTimeout(saveTimer); saveTimer = setTimeout(persist,300); }
-function stageGroup() { return ['find','search','identify','confirm'].includes(draft.stage) || (draft.stage === 'question' && draft.questionAction === 'identify') ? 'find' : ['issue','question','recheck'].includes(draft.stage) ? 'issue' : 'solution'; }
-function privacy() { return '<p class="privacy-copy">When you choose an AI action, your photos, captions and repair notes are sent to OpenAI for analysis. Avoid including personal details. Your draft stays in this browser.</p>'; }
+function stageGroup() { return ['find','search','saved-items','identify','confirm'].includes(draft.stage) || (draft.stage === 'question' && draft.questionAction === 'identify') ? 'find' : ['issue','question','recheck'].includes(draft.stage) ? 'issue' : 'solution'; }
+function privacy() { return '<p class="privacy-copy">When you choose an AI action, your photos, captions and repair notes, selected preferences, and linked outcomes are sent to OpenAI for analysis. The separate source search uses item type, model, and a general topic. Avoid including personal details. Your draft stays in this browser.</p>'; }
 function objectSummary() { return `<div class="object-summary"><strong>${h(draft.object.name)}</strong><p>${h([draft.object.category,draft.object.model].filter(Boolean).join(' · '))}</p></div>`; }
 function photoSection(phase) {
   const photos = draft.photos.map((photo,index) => ({...photo,index})).filter(photo=>photo.phase === phase);
@@ -49,8 +60,22 @@ function photoSection(phase) {
 }
 function historyMarkup() { return draft.history.length ? `<details class="answer-history"><summary>What we have checked (${draft.history.length})</summary>${draft.history.map(turn=>`<p><strong>${h(turn.question)}</strong><br />${h(turn.answer)}</p>`).join('')}</details>` : ''; }
 function intro(kicker,title,copy) { return `<p class="flow-kicker">${h(kicker)}</p><h2 id="flow-title" tabindex="-1">${h(title)}</h2><p class="flow-copy">${h(copy)}</p>`; }
+function renderSavedItems() {
+  const query = personalQuery.trim().toLowerCase();
+  const matches = personalItems.filter(item => [item.name,item.item,item.model,item.category].join(' ').toLowerCase().includes(query));
+  return intro('MY ITEMS','What are you repairing?','Choose a saved item to use its model and any linked repair outcomes.') +
+    '<label for="personal-query">Search your items</label><input id="personal-query" type="search" class="catalog-search" value="' + h(personalQuery) + '" />' +
+    '<div id="personal-results">' + savedItemResults(matches) + '</div>';
+}
+function savedItemResults(matches) {
+  if (!matches.length) return '<p class="helper">' + (personalItemsFailed ? 'Your items could not load. You can still search the database or describe the item.' : 'No saved items match. Add one in My Items or try another way to identify it.') + '</p>';
+  return '<div class="choice-list">' + matches.map(item =>
+    '<button type="button" data-action="pick-saved" data-id="' + h(item.id) + '"><strong>' + h(item.name) + '</strong> · ' +
+    h([item.item,item.model].filter(Boolean).join(' · ')) + '</button>').join('') + '</div>';
+}
 function renderFind() {
-  return intro('FIND THE OBJECT','What needs fixing?','Pick whichever starting point is easiest. You do not need to know the model.') + '<div class="method-grid"><button class="method-card" data-action="method" data-method="search"><small>SEARCH</small><strong>Find it in the database</strong><span>Browse a category and choose your item. Add a model if you know it.</span></button><button class="method-card" data-action="method" data-method="photo"><small>PHOTO</small><strong>Show us the object</strong><span>Upload or take photos. Add captions to point out useful details.</span></button><button class="method-card" data-action="method" data-method="unknown"><small>NOT SURE</small><strong>I don’t know what’s broken</strong><span>Describe what you have noticed. AI will help work out which object is involved.</span></button></div>';
+  return intro('FIND THE OBJECT','What needs fixing?','Pick whichever starting point is easiest. You do not need to know the model.') + '<div class="method-grid"><button class="method-card" data-action="method" data-method="search"><small>SEARCH</small><strong>Find it in the database</strong><span>Browse a category and choose your item. Add a model if you know it.</span></button><button class="method-card" data-action="method" data-method="photo"><small>PHOTO</small><strong>Show us the object</strong><span>Upload or take photos. Add captions to point out useful details.</span></button><button class="method-card" data-action="method" data-method="unknown"><small>NOT SURE</small><strong>I don’t know what’s broken</strong><span>Describe what you have noticed. AI will help work out which object is involved.</span></button>' +
+    '<button class="method-card" data-action="method" data-method="saved-items"><small>MY ITEMS</small><strong>Use a saved item</strong><span>Use the saved model and any linked repair outcomes.</span></button></div>';
 }
 function catalogEntries() {
   return Object.entries(repairCatalog).flatMap(([category,data]) => Object.values(data.items).map(item=>({...item,category}))).concat(sharedItems);
@@ -138,9 +163,32 @@ function renderCatalogDone() {
   return intro('ITEM CONFIRMED',inventoryLookup ? 'Added to My Items' : 'Catalog entry checked',draft.catalogOutcome) +
     `<div class="flow-actions"><a class="flow-primary" href="${lookupExit}">${inventoryLookup ? 'Back to My Items' : 'Back to the database'}</a><a class="flow-secondary" href="${h(repairUrl)}">Diagnose this item</a></div>`;
 }
+function currentSavedItem() {
+  const item = personalItems.find(item => String(item.id) === String(draft.personalItemId));
+  return item && item.item === draft.object.name && (item.model || '') === draft.object.model && (item.category || '') === draft.object.category ? item : null;
+}
+function chooseSavedItem(item) {
+  draft.personalItemId = String(item.id);
+  draft.method = 'saved-items';
+  draft.object = {name:item.item, category:item.category || '', model:item.model || ''};
+  draft.evidence = 'Selected from My Items.';
+  draft.confirmed = false;
+  draft.result = null;
+  draft.history = [];
+}
+function preferencesEditor() {
+  return '<details class="plan-section repair-context-editor"><summary>Edit repair preferences</summary><p class="helper">Set a repair spending limit and preferences for tools, time, and experience. These help tailor the diagnosis. Use a repair budget only.</p>' +
+    '<form id="diagnosis-preferences" class="flow-form">' + repairPreferenceFields() +
+    '<button class="flow-secondary" type="submit">Save repair preferences</button></form></details>';
+}
 function renderIssue() {
+  const saved = currentSavedItem();
+  const count = saved ? Math.min(3,itemRepairs(saved,personalItems,repairHistory).length) : 0;
+  const context = (saved || hasRepairPreferences(preferences)) ?
+    '<label class="check-row"><input type="checkbox" data-field="usePersonalContext" ' + (draft.usePersonalContext ? 'checked' : '') +
+    ' /><span>Use my repair preferences and any linked repair outcomes' + (count ? ' (' + count + ' saved)' : '') + '</span></label>' : '';
   return intro('FIND THE ISSUE','What’s happening to it?','Tell us the symptoms. If you know the affected part, add it; otherwise leave it blank.') + objectSummary() +
-    `<form id="issue-form" class="flow-form"><label for="symptom">Describe the issue</label><textarea id="symptom" data-field="symptom" maxlength="4000" placeholder="What happens, when did it start, and what have you already tried?">${h(draft.symptom)}</textarea><label for="issue-area">Where on the object? (optional)</label><input id="issue-area" data-field="area" maxlength="300" value="${h(draft.area)}" placeholder="For example: charging port, left brake—or leave blank" />${photoSection('issue')}<label class="check-row"><input type="checkbox" data-field="hazard" ${draft.hazard?'checked':''} /><span>There is smoke, a gas smell, a swollen or leaking battery, exposed live wiring, or another immediate hazard.</span></label><button class="flow-primary" type="submit">Find the issue with AI</button></form>${historyMarkup()}${privacy()}`;
+    `<form id="issue-form" class="flow-form"><label for="symptom">Describe the issue</label><textarea id="symptom" data-field="symptom" maxlength="4000" placeholder="What happens, when did it start, and what have you already tried?">${h(draft.symptom)}</textarea><label for="issue-area">Where on the object? (optional)</label><input id="issue-area" data-field="area" maxlength="300" value="${h(draft.area)}" placeholder="For example: charging port, left brake—or leave blank" />${photoSection('issue')}<label class="check-row"><input type="checkbox" data-field="hazard" ${draft.hazard?'checked':''} /><span>There is smoke, a gas smell, a swollen or leaking battery, exposed live wiring, or another immediate hazard.</span></label>${context}<button class="flow-primary" type="submit">Find the issue with AI</button></form>${preferencesEditor()}${historyMarkup()}${privacy()}`;
 }
 function renderQuestion() {
   const result = draft.result;
@@ -149,6 +197,17 @@ function renderQuestion() {
     `<div class="choice-list">${result.question.options.map(option=>`<button type="button" data-action="answer" data-answer="${h(option)}">${h(option)}</button>`).join('')}</div><form id="answer-form" class="flow-form"><label for="custom-answer">Or describe your answer</label><textarea id="custom-answer" data-field="customAnswer" maxlength="1200" placeholder="Not sure, unable to check, or something else?">${h(draft.customAnswer)}</textarea><button class="flow-primary" type="submit">Continue</button></form>${historyMarkup()}`;
 }
 function list(items) { return items.length?`<ul>${items.map(item=>`<li>${h(item)}</li>`).join('')}</ul>`:'<p>No specific items identified yet.</p>'; }
+function renderResearch(research) {
+  if (!research) return '';
+  if (!research.checks?.length) return '<section class="plan-section"><h3>Source check</h3><p>We couldn’t verify outside sources for this plan. Treat the advice as general guidance.</p></section>';
+  const labels = {corroborated:'Three or more cited publishers agree',conflict:'Sources disagree',limited:'Limited supporting evidence'};
+  return '<section class="plan-section"><h3>Source check</h3><ul>' + research.checks.map(check =>
+    '<li><strong>' + h(labels[check.status] || labels.limited) + '</strong><br />' + h(check.text) +
+    '<br />' + check.sources.filter(source => typeof source.url === 'string' && source.url.startsWith('https://')).map(source =>
+      '<a href="' + h(source.url) + '" target="_blank" rel="noopener noreferrer">' + h(source.title || 'Open source') + '</a>' + (source.note ? ' (' + h(source.note) + ')' : '')
+    ).join(' · ') + '</li>'
+  ).join('') + '</ul></section>';
+}
 function renderSolution() {
   const result = draft.result;
   const plan = result.plan;
@@ -158,8 +217,10 @@ function renderSolution() {
     `<section class="plan-section"><h3>Likely cause</h3><p>${h(plan.cause)}</p><p class="helper">${h(plan.uncertainty)}</p></section><dl class="plan-grid"><div class="plan-fact"><dt>Difficulty</dt><dd>${h(plan.difficulty)}</dd></div><div class="plan-fact"><dt>Estimated time</dt><dd>${h(plan.estimatedTime)}</dd></div><div class="plan-fact"><dt>Estimated cost</dt><dd>${h(plan.estimatedCost)}</dd></div></dl>` +
     (!unsafe?`<section class="plan-section"><h3>Tools</h3>${list(plan.tools)}<h3>Parts</h3>${list(plan.parts)}</section>`:'') +
     (!unsafe && plan.steps.length?`<section class="plan-section"><h3>Steps to try</h3><ol>${plan.steps.map(step=>`<li><strong>${h(step.title)}</strong><br />${h(step.instruction)}</li>`).join('')}</ol></section>`:'') +
+    (!unsafe ? renderResearch(result.research) : '') +
     `<section class="plan-section"><h3>How to verify the result</h3><p>${h(plan.verification)}</p></section>` +
     (plan.alternatives.length?`<section class="plan-section"><h3>Other options</h3>${list(plan.alternatives)}</section>`:'') +
+    (!unsafe && draft.personalItemId ? '<div class="flow-form"><label for="repair-outcome">What worked? (optional)</label><textarea id="repair-outcome" data-field="outcome" maxlength="400" placeholder="A short note for the next time you repair this item.">' + h(draft.outcome) + '</textarea></div>' : '') +
     `<div class="flow-actions"><button type="button" class="flow-secondary" data-action="save-plan">Save repair plan</button>${!unsafe?'<button type="button" class="flow-primary" data-action="fixed">It’s fixed</button><button type="button" class="text-button" data-action="not-fixed">That didn’t fix it</button>':''}</div><p class="helper">AI guidance can be wrong. Check the manufacturer’s instructions before any repair; stop if a step does not match your item.</p>${historyMarkup()}`;
 }
 function render() {
@@ -171,12 +232,14 @@ function render() {
   });
   document.querySelector('#flow-back').hidden = ['find','done','catalog-done'].includes(draft.stage) || (catalogLookup && draft.stage === 'identify');
   document.querySelector('#start-over').hidden = catalogLookup;
-  const renderers = {find:renderFind,search:renderSearch,identify:renderIdentify,confirm:renderConfirm,issue:renderIssue,question:renderQuestion,solution:renderSolution,'catalog-done':renderCatalogDone,
+  const renderers = {find:renderFind,search:renderSearch,'saved-items':renderSavedItems,identify:renderIdentify,confirm:renderConfirm,issue:renderIssue,question:renderQuestion,solution:renderSolution,'catalog-done':renderCatalogDone,
     recheck:()=>intro('FIND THE ISSUE','What happened after the repair?','Describe what changed or stayed the same. We’ll use your previous checks instead of starting again.')+`<form id="recheck-form" class="flow-form"><label for="recheck">What did you observe?</label><textarea id="recheck" data-field="recheck" maxlength="1200" required>${h(draft.recheck)}</textarea><button type="submit" class="flow-primary">Reassess the issue</button></form>`,
     done:()=>intro('REPAIR SAVED','Back to working.','Your repair and item details are saved in this browser.')+'<div class="flow-actions"><a class="flow-primary" href="workspace.html#my-repairs">View my repairs</a><button class="flow-secondary" type="button" data-action="start-new">Repair something else</button></div>'
   };
   if (!renderers[draft.stage] || (['question','solution'].includes(draft.stage) && !draft.result)) draft.stage = 'find';
   view.innerHTML = renderers[draft.stage]();
+  const preferenceForm = view.querySelector('#diagnosis-preferences');
+  if (preferenceForm) fillRepairPreferenceFields(preferenceForm,preferences);
   view.setAttribute('aria-busy',String(busy));
   view.querySelectorAll('button,input,textarea').forEach(control=>{control.disabled = busy;});
   if (busy && !message.textContent) view.insertAdjacentHTML('afterbegin','<p class="flow-message" role="status">Working on your request…</p>');
@@ -193,7 +256,12 @@ async function askAI(action) {
       if (error || !session) throw new Error('Your session has expired. Please sign in again.');
       headers.Authorization = `Bearer ${session.access_token}`;
     }
-    const response = await fetch('/api/diagnose',{method:'POST',headers,body:JSON.stringify({action,object:draft.object,notes:draft.notes,symptom:draft.symptom,area:draft.area,hazard:draft.hazard,photos:draft.photos.map(({data,caption})=>({data,caption})),history:action==='identify'?draft.identificationHistory:draft.history}),signal:AbortSignal.timeout(55000)});
+    const saved = currentSavedItem();
+    const personal = action === 'diagnose' && draft.usePersonalContext;
+    const priorRepairs = personal && saved ? itemRepairs(saved,personalItems,repairHistory).slice(0,3)
+      .map(record => ({status:record.status,cause:String(record.cause || '').slice(0,400),outcome:String(record.outcome || '').slice(0,400)})) : undefined;
+    const response = await fetch('/api/diagnose',{method:'POST',headers,body:JSON.stringify({
+      research:action === 'diagnose',preferences:personal ? diagnosisPreferences(preferences) : undefined,priorRepairs,action,object:draft.object,notes:draft.notes,symptom:draft.symptom,area:draft.area,hazard:draft.hazard,photos:draft.photos.map(({data,caption})=>({data,caption})),history:action==='identify'?draft.identificationHistory:draft.history}),signal:AbortSignal.timeout(65000)});
     let body;
     try { body = await response.json(); } catch { throw new Error('AI could not be reached. Please try again shortly.'); }
     if (!response.ok) throw new Error(body.error || 'AI could not complete this request.');
@@ -208,7 +276,7 @@ async function askAI(action) {
     await persist();
     return true;
   } catch (error) {
-    notice(error.name === 'TimeoutError' ? 'The AI took too long. Your details are still here; please try again.' : error.message,true);
+    notice(error.name === 'TimeoutError' ? 'The AI took too long. Your details are still here. Try again shortly.' : error.message,true);
     return false;
   } finally { busy = false; render(); }
 }
@@ -234,11 +302,11 @@ async function compressPhoto(file) {
 }
 async function saveRepair(fixed = false) {
   const id = draft.savedRepairId || crypto.randomUUID();
-  const record = {id,name:draft.object.name || 'Repair assessment',model:draft.object.model,cause:draft.result.plan.cause,status:fixed?'Fixed':'Plan saved',updatedAt:new Date().toISOString()};
+  const record = {id,itemId:currentSavedItem()?.id || '',name:draft.object.name || 'Repair assessment',model:draft.object.model,cause:draft.result.plan.cause,outcome:fixed ? draft.outcome.trim() : '',status:fixed?'Fixed':'Plan saved',updatedAt:new Date().toISOString()};
   await writeDraft(user.id+':repair:'+id,{...structuredClone(draft),stage:'solution',savedRepairId:id});
-  let records = [];
-  try { records = JSON.parse(localStorage.getItem('repairHistory:'+user.id) || '[]'); if (!Array.isArray(records)) records=[]; } catch {}
-  localStorage.setItem('repairHistory:'+user.id,JSON.stringify([record,...records.filter(item=>item.id !== id)].slice(0,30)));
+  const records = [record,...readRepairHistory(user.id).filter(item=>item.id !== id)].slice(0,30);
+  localStorage.setItem('repairHistory:'+user.id,JSON.stringify(records));
+  repairHistory = records;
   draft.savedRepairId = id;
   if (fixed) await go('done'); else { await persist(); notice('Repair plan saved on this device. Find it in My repairs.'); }
 }
@@ -255,6 +323,12 @@ view.addEventListener('input', event => {
     if (field.startsWith('object.')) draft.object[field.split('.')[1]] = value; else draft[field] = value;
     if (['symptom','area','hazard'].includes(field)) { draft.history=[]; draft.result=null; }
     queueSave();
+  }
+  if (event.target.id === 'personal-query') {
+    personalQuery = event.target.value;
+    const query = personalQuery.trim().toLowerCase();
+    const matches = personalItems.filter(item => [item.name,item.item,item.model,item.category].join(' ').toLowerCase().includes(query));
+    document.querySelector('#personal-results').innerHTML = savedItemResults(matches);
   }
   if (event.target.id === 'catalog-query') {
     catalogQuery = event.target.value;
@@ -276,6 +350,19 @@ view.addEventListener('change',async event => {
 view.addEventListener('submit',async event => {
   event.preventDefault();
   if (busy) return;
+  if (event.target.id === 'diagnosis-preferences') {
+    const form = event.target;
+    const button = form.querySelector('[type=submit]');
+    button.disabled = true;
+    try {
+      preferences = await saveRepairPreferences(user,user.isGuest ? null : await getClient(),form);
+      render();
+      view.querySelector('.repair-context-editor').open = true;
+      notice('Repair preferences saved.');
+    } catch (error) { notice('Could not save preferences: ' + error.message,true); }
+    finally { button.disabled = false; }
+    return;
+  }
   if (event.target.id === 'identify-form') {
     if (!draft.notes.trim()&&!draft.photos.length) return notice('Add a photo or explain what you have noticed.',true);
     if (!draft.symptom && draft.method === 'unknown') draft.symptom=draft.notes;
@@ -301,7 +388,17 @@ view.addEventListener('click',async event => {
     const action = button.dataset.action;
     if (action==='catalog-manual') { draft.evidence=''; await go('confirm'); }
     if (action==='catalog-back-identify') await go('identify');
-    if (action==='method') {draft.method=button.dataset.method;catalogItem=null;await go(draft.method==='search'?'search':'identify');}
+    if (action==='method') {
+      draft.method=button.dataset.method;
+      draft.personalItemId='';
+      catalogItem=null;
+      if (draft.method==='saved-items') await personalItemsReady;
+      await go(['search','saved-items'].includes(draft.method)?draft.method:'identify');
+    }
+    if (action==='pick-saved') {
+      const item = personalItems.find(item => String(item.id) === button.dataset.id);
+      if (item) {chooseSavedItem(item);await go('confirm');}
+    }
     if (action==='category') {catalogCategory=button.dataset.category;render();}
     if (action==='catalog-item') {catalogItem=catalogEntries().find(item=>item.category===button.dataset.category&&item.name===button.dataset.name);render();}
     if (action==='catalog-back') {catalogItem=null;render();}
@@ -327,7 +424,7 @@ view.addEventListener('click',async event => {
 document.querySelector('#start-over').addEventListener('click',()=>{if(!busy) startNew();});
 document.querySelector('#flow-back').addEventListener('click',async () => {
   if(busy) return;
-  const previous={search:'find',identify:'find',confirm:draft.method==='search'?'search':'identify',issue:'confirm',question:draft.questionAction==='identify'?'identify':'issue',solution:draft.confirmed?'issue':'identify',recheck:'solution'};
+  const previous={search:'find','saved-items':'find',identify:'find',confirm:['search','saved-items'].includes(draft.method)?draft.method:'identify',issue:'confirm',question:draft.questionAction==='identify'?'identify':'issue',solution:draft.confirmed?'issue':'identify',recheck:'solution'};
   await go(previous[draft.stage] || 'find');
 });
 document.querySelector('#save-exit').addEventListener('click',async event => {event.preventDefault();await persist();location.href=catalogLookup ? lookupExit : 'workspace.html';});
@@ -348,10 +445,28 @@ if (catalogLookup && !draft.method) {
   draft.method = 'catalog';
   draft.stage = 'identify';
 }
+if (!catalogLookup && !params.has('repair') && params.get('start') === 'photo' && draft.sourceSelection !== location.search) {
+  draft = {...freshDraft(),method:'photo',stage:'identify',sourceSelection:location.search};
+  await persist();
+}
+const savedItemId = params.get('savedItem');
+if (!catalogLookup && (savedItemId || draft.personalItemId || draft.stage === 'saved-items')) {
+  await personalItemsReady;
+  if (savedItemId && draft.sourceSelection !== location.search) {
+    const item = personalItems.find(item => String(item.id) === savedItemId);
+    if (item) {
+      draft = freshDraft();
+      chooseSavedItem(item);
+      draft.stage = 'confirm';
+      draft.sourceSelection = location.search;
+      await persist();
+    } else notice('That saved item could not be opened. You can still identify it another way.',true);
+  }
+}
 const selection=params.get('item');
 if (selection && draft.sourceSelection !== location.search) {
   draft.object={name:selection,category:params.get('category')||'',model:params.get('model')||''};
-  draft.method='search';draft.stage='confirm';draft.confirmed=false;draft.result=null;draft.history=[];draft.sourceSelection=location.search;
+  draft.personalItemId='';draft.method='search';draft.stage='confirm';draft.confirmed=false;draft.result=null;draft.history=[];draft.sourceSelection=location.search;
 }
 const incomingIssue=params.get('issue');
 if(incomingIssue && !incomingIssue.startsWith('I need to repair my ') && draft.sourceIssue !== incomingIssue) {

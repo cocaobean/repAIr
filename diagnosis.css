@@ -24,13 +24,15 @@
 #flow-view h3 { font-size:1.2rem; letter-spacing:-.025em; }
 .flow-copy { font-size:1rem; line-height:1.65; color:var(--muted); max-width:660px; }
 .flow-kicker { color:var(--orange); font: .875rem var(--mono); margin:0 0 12px; }
-.method-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:30px; }
+.method-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:30px; }
 .method-card { text-align:left; border:1px solid var(--line); background:#fff; color:var(--ink); padding:26px 22px; min-height:190px; display:flex; flex-direction:column; gap:14px; }
 .method-card:hover { background:var(--cream); border-color:var(--orange); }
 .method-card strong { font-size:1.25rem; letter-spacing:-.04em; }
 .method-card span { color:var(--muted); line-height:1.6; font-size:.95rem; }
 .method-card small { font: .8rem var(--mono); color:var(--orange); }
 .flow-form { display:grid; gap:14px; max-width:720px; margin-top:26px; }
+.repair-context-editor summary { cursor:pointer; font-weight:600; }
+.repair-context-editor label, #repair-context-form [data-preference-fields] label { display:grid; gap:7px; }
 .flow-form label, .photo-section > h3 { font-weight:500; font-size:1rem; }
 .flow-form input:not([type=checkbox]), .flow-form select, .flow-form textarea, .catalog-search { border:1px solid #b5c8d6; background:#fff; color:var(--ink); border-radius:3px; font:inherit; font-size:1rem; padding:13px 14px; width:100%; }
 .flow-form textarea { resize:vertical; min-height:110px; line-height:1.5; }

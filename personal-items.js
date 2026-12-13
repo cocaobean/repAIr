@@ -1,7 +1,8 @@
 import { builtInTypes, findItemMatches } from './catalog-matching.js';
 import { readCatalogEntries } from './shared-catalog.js?v=moderation';
-import { readGuestItems, saveGuestItem, deleteGuestItem } from './guest-items.js';
+import { saveGuestItem, deleteGuestItem } from './guest-items.js';
 import { getClient } from './auth.js?v=guest';
+import { itemRepairs, readPersonalItems } from './repair-context.js';
 
 const table = 'repair_personal_items';
 const columns = 'id,name,item,category,model';
@@ -78,8 +79,11 @@ export async function setupInventory(clientPromise, repairs, userId) {
       const details = document.createElement('p');
       details.textContent = [record.item, record.category, record.model || 'Model unknown'].filter(Boolean).join(' · ');
       card.append(name, details);
-      const relatedRepairs = repairs.filter(repair => normalize(repair.name) === normalize(record.item)
-        && normalize(repair.model) === normalize(record.model));
+      const diagnose = document.createElement('a');
+      diagnose.href = 'diagnosis.html?savedItem=' + encodeURIComponent(record.id) + '&session=' + crypto.randomUUID();
+      diagnose.textContent = 'Diagnose this item';
+      card.append(diagnose);
+      const relatedRepairs = itemRepairs(record,items,repairs);
       if (relatedRepairs.length) {
         const link = document.createElement('a');
         link.href = 'diagnosis.html?repair=' + encodeURIComponent(relatedRepairs[0].id);
@@ -98,15 +102,8 @@ export async function setupInventory(clientPromise, repairs, userId) {
 
   setBusy(true);
   try {
-    if (guest) items = readGuestItems();
     const service = guest ? null : await clientPromise;
-    for (let start = 0; service; start += 250) {
-      const {data,error} = await service.from(table).select(columns)
-        .order('created_at').order('id').range(start,start+249);
-      if (error) throw error;
-      items.push(...data);
-      if (data.length < 250) break;
-    }
+    items = await readPersonalItems(service,userId);
     client = service;
     status.textContent = guest ? 'Guest items are saved in this browser.' : '';
     render();

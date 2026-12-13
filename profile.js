@@ -1,6 +1,20 @@
 import { requireUser, getProfile, profileKey, getClient, signOut } from './auth.js';
 import { isCatalogModerator } from './shared-catalog.js?v=moderation';
+import { fillRepairPreferenceFields, readRepairPreferences, repairPreferenceFields, saveRepairPreferences } from './repair-context.js';
 const user = await requireUser();
+const repairContextForm = document.querySelector('#repair-context-form');
+repairContextForm.querySelector('[data-preference-fields]').innerHTML = repairPreferenceFields();
+fillRepairPreferenceFields(repairContextForm,readRepairPreferences(user));
+repairContextForm.addEventListener('submit',async event => {
+  event.preventDefault();
+  const button = repairContextForm.querySelector('[type=submit]');
+  button.disabled = true;
+  try {
+    await saveRepairPreferences(user,await getClient(),repairContextForm);
+    showMessage('Your repair preferences are saved for future diagnoses.');
+  } catch (error) { showMessage(error.message); }
+  finally { button.disabled = false; }
+});
 const profileStorageKey = profileKey();
 const defaults = { displayName:'Your workspace', email:'you@example.com', avatar:'', diagnosisStart:'ask', repairTips:true, emailUpdates:false, passwordUpdatedAt:'' };
 const message = document.querySelector('#profile-message');
